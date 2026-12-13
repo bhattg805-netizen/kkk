@@ -992,7 +992,7 @@ body {
 html[data-theme="charcoal-orange"],
 html[data-theme="charcoal-orange"] body {
   background-color: #242426 !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 html[data-theme="charcoal-orange"] ::-webkit-scrollbar-track {
@@ -1013,7 +1013,7 @@ html[data-theme="charcoal-orange"] .bg-\[\#101010\]:not(.admin-panel-root):not(.
 html[data-theme="charcoal-orange"] .user-panel-dark,
 html[data-theme="charcoal-orange"] .user-panel-dark aside {
   background-color: #242426 !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 @media (min-width: 768px) {
@@ -1044,14 +1044,14 @@ html[data-theme="charcoal-orange"] :is(
   .bg-white
 ):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   background-color: #2F2E31 !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 /* Keep sticky headers crisp & translucent charcoal on dark views */
 html[data-theme="charcoal-orange"] .user-panel-dark header {
   background-color: rgba(47, 46, 49, 0.96) !important;
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 /* Keep white scannable QR code wrappers pure white */
@@ -1062,6 +1062,8 @@ html[data-theme="charcoal-orange"] .qr-preserve-white {
 
 /* Nested Boxes, Secondary Surfaces, Dropdown Wells, Table Headers -> #1D1D1F */
 html[data-theme="charcoal-orange"] :is(
+  .bg-\[\#FAF7EE\]\/70,
+  .bg-\[\#FAF7EE\]\/60,
   .bg-\[\#F5F0E4\],
   .bg-\[\#F5EFE0\],
   .bg-\[\#EFE8DA\],
@@ -1095,12 +1097,13 @@ html[data-theme="charcoal-orange"] :is(
   .hover\:bg-\[\#252525\],
   .hover\:bg-\[\#1C1C1C\],
   .hover\:bg-\[\#FAF7EE\]\/50,
+  .hover\:bg-\[\#FAF7EE\]\/60,
   .hover\:bg-gray-50,
   .hover\:bg-gray-100,
   .hover\:bg-red-50
 ):not(.admin-panel-root):not(.admin-panel-root *):hover {
   background-color: #38363B !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 /* Form Inputs, Textareas, Selects, Checkboxes -> Deep Black #1D1D1F */
@@ -1111,12 +1114,12 @@ html[data-theme="charcoal-orange"] :is(
 ):not(.admin-panel-root):not(.admin-panel-root *) {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
   caret-color: #E05A26 !important;
 }
 
 html[data-theme="charcoal-orange"] :is(input, textarea):not(.admin-panel-root):not(.admin-panel-root *)::placeholder {
-  color: #A5A5A5 !important;
+  color: #B8B8C0 !important;
   opacity: 1 !important;
 }
 
@@ -1205,7 +1208,7 @@ html[data-theme="charcoal-orange"] .animated-logo-prefix:not(.admin-panel-root *
 }
 
 html[data-theme="charcoal-orange"] .animated-logo-suffix:not(.admin-panel-root *) {
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 html[data-theme="charcoal-orange"] .animated-logo-dot:not(.admin-panel-root *) {
@@ -1227,7 +1230,7 @@ html[data-theme="charcoal-orange"] .marquee-fade-right {
   background-image: linear-gradient(to left, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
 }
 
-/* Primary Text (#FFFFFF), Secondary Text (#C5C5C5), Muted Text (#A5A5A5) */
+/* Soft, readable Light-White Primary (#F1F1F3), Secondary (#D4D4D8) & Bright Muted Grey (#B8B8C0) */
 html[data-theme="charcoal-orange"] :is(
   .text-stone-900,
   .text-stone-800,
@@ -1236,7 +1239,11 @@ html[data-theme="charcoal-orange"] :is(
   .text-gray-100,
   .text-gray-200
 ):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
+}
+
+html[data-theme="charcoal-orange"] .text-white:not(.admin-panel-root):not(.admin-panel-root *):not(button.bg-\[\#FF3030\]):not(button.bg-\[\#FF3030\] *):not(button.bg-red-600):not(button.bg-red-600 *):not(.from-\[\#FF3030\]):not(.from-\[\#FF3030\] *):not(.bg-\[\#FF3030\]):not(.bg-\[\#FF3030\] *):not(.animated-logo-box):not(.animated-logo-box *):not(.bg-gradient-to-r):not(.bg-gradient-to-r *) {
+  color: #F1F1F3 !important;
 }
 
 html[data-theme="charcoal-orange"] :is(
@@ -1246,7 +1253,7 @@ html[data-theme="charcoal-orange"] :is(
   .text-gray-600,
   .text-gray-300
 ):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
-  color: #C5C5C5 !important;
+  color: #D4D4D8 !important;
 }
 
 html[data-theme="charcoal-orange"] :is(
@@ -1254,8 +1261,12 @@ html[data-theme="charcoal-orange"] :is(
   .text-stone-400,
   .text-gray-500,
   .text-gray-400
-):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
-  color: #A5A5A5 !important;
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *):not(.from-\[\#FF3030\] *) {
+  color: #B8B8C0 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-dark main :is(.text-stone-500, .text-gray-400) {
+  color: #B8B8C0 !important;
 }
 
 /* Primary Accent Buttons & Active States -> Deep Burnt Orange #C84918 with white text */
@@ -1424,13 +1435,13 @@ html[data-theme="charcoal-orange"] .bg-purple-50:not(.admin-panel-root *) {
 /* Tables inside dark views & Public Service Modals */
 html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) thead th {
   background-color: #1D1D1F !important;
-  color: #C5C5C5 !important;
+  color: #D4D4D8 !important;
   border-color: #3A393D !important;
 }
 
 html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody td {
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody tr:hover {
@@ -1463,18 +1474,18 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
    ========================================================================== */
 .admin-panel-charcoal {
   background-color: #242426 !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal aside {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
-  color: #C5C5C5 !important;
+  color: #D4D4D8 !important;
 }
 
 .admin-panel-charcoal aside button:hover {
   background-color: #2F2E31 !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal aside button.border-l-2 {
@@ -1494,7 +1505,7 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 .admin-panel-charcoal .bg-\[\#211c19\] {
   background-color: #2F2E31 !important;
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal .bg-\[\#0b101f\],
@@ -1515,12 +1526,12 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 .admin-panel-charcoal textarea {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal input::placeholder,
 .admin-panel-charcoal textarea::placeholder {
-  color: #A5A5A5 !important;
+  color: #B8B8C0 !important;
 }
 
 .admin-panel-charcoal input:focus,
@@ -1533,12 +1544,12 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 .admin-panel-charcoal table th {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
-  color: #C5C5C5 !important;
+  color: #D4D4D8 !important;
 }
 
 .admin-panel-charcoal table td {
   border-color: #3A393D !important;
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal table tr:hover {
@@ -1555,12 +1566,12 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 }
 
 .admin-panel-charcoal .text-gray-300 {
-  color: #C5C5C5 !important;
+  color: #D4D4D8 !important;
 }
 
 .admin-panel-charcoal .text-gray-400,
 .admin-panel-charcoal .text-gray-500 {
-  color: #A5A5A5 !important;
+  color: #B8B8C0 !important;
 }
 
 .admin-panel-charcoal .animated-logo-glow {
@@ -1581,7 +1592,7 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 }
 
 .admin-panel-charcoal .animated-logo-suffix {
-  color: #FFFFFF !important;
+  color: #F1F1F3 !important;
 }
 
 .admin-panel-charcoal .animated-logo-dot {
