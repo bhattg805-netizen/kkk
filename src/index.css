@@ -1179,6 +1179,7 @@ html[data-theme="charcoal-orange"] .bg-\[\#EAE3D2\]:not(.admin-panel-root):not(.
 
 /* Hover Borders */
 html[data-theme="charcoal-orange"] :is(
+  .hover\:border-\[\#D8CEB8\],
   .hover\:border-\[\#D8CEB9\],
   .hover\:border-\[\#FF3030\],
   .hover\:border-\[\#FF3030\]\/40,
@@ -1211,7 +1212,7 @@ html[data-theme="charcoal-orange"] .animated-logo-suffix:not(.admin-panel-root *
 }
 
 html[data-theme="charcoal-orange"] .user-panel-cream .animated-logo-suffix {
-  color: #111827 !important;
+  color: #1D1D1F !important;
 }
 
 html[data-theme="charcoal-orange"] .animated-logo-dot:not(.admin-panel-root *) {
@@ -1312,10 +1313,11 @@ html[data-theme="charcoal-orange"] .bg-\[\#FF3030\] .bg-white\/20:not(.admin-pan
   background-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-/* Top Announcement Bar & Wallet / Balance Card Gradient Accent -> Deep Dark Burnt Orange */
+/* Top Announcement Bar, Wallet Card & Active Gradient Pills -> Deep Dark Burnt Orange */
 html[data-theme="charcoal-orange"] :is(
   .from-\[\#FF3030\],
-  .from-red-600.via-rose-600
+  .from-red-600.via-rose-600,
+  .from-red-600.to-rose-600
 ):not(.admin-panel-root):not(.admin-panel-root *) {
   background: linear-gradient(135deg, #C84918 0%, #9E360E 100%) !important;
   color: #FFFFFF !important;
@@ -1382,8 +1384,8 @@ html[data-theme="charcoal-orange"] :is(
   .bg-red-950\/60,
   .bg-rose-100\/80
 ):not(.admin-panel-root):not(.admin-panel-root *) {
-  background-color: rgba(200, 73, 24, 0.16) !important;
-  border-color: rgba(200, 73, 24, 0.35) !important;
+  background-color: rgba(200, 73, 24, 0.14) !important;
+  border-color: rgba(200, 73, 24, 0.32) !important;
   color: #E05A26 !important;
 }
 
@@ -1442,7 +1444,7 @@ html[data-theme="charcoal-orange"] table:not(.admin-panel-root *):not(.user-pane
   background-color: #363539 !important;
 }
 
-/* Mobile Floating Bottom Nav Pill on Light User Panel uses crisp white pill */
+/* Mobile Floating Bottom Nav Pill on dark views */
 html[data-theme="charcoal-orange"] .user-panel-dark nav.fixed {
   background-color: rgba(47, 46, 49, 0.96) !important;
   border-color: #3A393D !important;
@@ -1455,15 +1457,192 @@ html[data-theme="charcoal-orange"] .fixed .bg-\[\#15181E\]:not(.admin-panel-root
   border-color: #3A393D !important;
 }
 
-/* Crisp Deep Orange text readability inside Light User Panel (.user-panel-cream) */
-html[data-theme="charcoal-orange"] .user-panel-cream :is(
+/* ==========================================================================
+   User Panel Clean Charcoal-Light Mode (NO warm Cream/Beige, NO Dark Mode)
+   Matches the new Charcoal & Orange theme in crisp Light Mode:
+   Page: #F3F3F5 | Cards/Header: #FFFFFF | Inputs/Wells: #F7F7F9 | Borders: #E2E2E6
+   Ink: #1D1D1F / #4B4B52 / #71717A | Accent: #C84918
+   ========================================================================== */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light {
+  background-color: #F3F3F5 !important;
+  color: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light ::selection {
+  background-color: #C84918 !important;
+  color: #FFFFFF !important;
+}
+
+/* Sticky Header, Cards, Dropdowns & Mobile Bottom Nav -> Pure Crisp White */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light header,
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light nav.fixed,
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .bg-\[\#FFFDF9\],
+  .bg-\[\#FFFDF9\]\/\[0\.98\],
+  .bg-\[\#FFFDF9\]\/98,
+  .bg-\[\#FFFDF9\]\/95,
+  .bg-\[\#FFFDF9\]\/90,
+  .bg-white
+):not(.qr-preserve-white):not(.from-\[\#FF3030\] *) {
+  background-color: #FFFFFF !important;
+}
+
+/* Mobile Sidebar Drawer -> White on mobile, Transparent on desktop */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside {
+  background-color: #FFFFFF !important;
+  color: #1D1D1F !important;
+}
+
+@media (min-width: 768px) {
+  html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside {
+    background-color: transparent !important;
+  }
+}
+
+/* Nested Wells, Stat Tiles, Inactive Category Chips -> Crisp Cool Light Grey #F7F7F9 / #EEEEF2 */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .bg-\[\#FAF7EE\],
+  .bg-gray-50,
+  .bg-gray-50\/80,
+  .bg-gray-50\/70,
+  .bg-gray-50\/60,
+  .bg-stone-50\/60
+) {
+  background-color: #F7F7F9 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .bg-\[\#F5F0E4\],
+  .bg-\[\#F5EFE0\],
+  .bg-\[\#EFE8DA\],
+  .bg-gray-100,
+  .bg-gray-100\/90,
+  .bg-gray-100\/80
+) {
+  background-color: #EEEEF2 !important;
+}
+
+/* Hover States inside Light User Panel */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .hover\:bg-\[\#FAF7EE\],
+  .hover\:bg-\[\#FAF7EE\]\/50,
+  .hover\:bg-\[\#F5F0E4\],
+  .hover\:bg-\[\#EFE8DA\],
+  .hover\:bg-gray-50,
+  .hover\:bg-gray-100
+):hover {
+  background-color: #EAEAEF !important;
+  color: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light .hover\:bg-red-50:hover {
+  background-color: rgba(200, 73, 24, 0.08) !important;
+  color: #C84918 !important;
+}
+
+/* Form Inputs, Selects & Textareas -> Crisp Cool Neutral Surface #F7F7F9 */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea
+) {
+  background-color: #F7F7F9 !important;
+  border-color: #D8D8DF !important;
+  color: #1D1D1F !important;
+  caret-color: #C84918 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(input, textarea)::placeholder {
+  color: #71717A !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(input, select, textarea):focus {
+  background-color: #FFFFFF !important;
+  border-color: #C84918 !important;
+  box-shadow: 0 0 0 2px rgba(200, 73, 24, 0.18) !important;
+}
+
+/* Replace Warm Cream/Beige Borders & Dividers with Neutral Cool Grey #E2E2E6 */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .border-\[\#EAE3D2\],
+  .border-\[\#E0D5BE\],
+  .border-\[\#D8CEB8\],
+  .border-\[\#D8CEB9\],
+  .border-stone-200,
+  .border-gray-200,
+  .border-gray-200\/80,
+  .divide-\[\#EAE3D2\],
+  .divide-\[\#F0EAE0\]
+) {
+  border-color: #E2E2E6 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light .bg-\[\#EAE3D2\] {
+  background-color: #E2E2E6 !important;
+}
+
+/* Replace Warm Stone Typography with Clean Charcoal Ink (#1D1D1F, #4B4B52, #71717A) */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .text-stone-900,
+  .text-stone-800,
+  .text-gray-900,
+  .text-gray-800
+):not(button.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *) {
+  color: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .text-stone-700,
+  .text-stone-600,
+  .text-gray-700,
+  .text-gray-600,
+  .hover\:text-stone-900:hover
+):not(button.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *) {
+  color: #4B4B52 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light main :is(
+  .text-stone-500,
+  .text-stone-400,
+  .text-gray-500,
+  .text-gray-400
+):not(.bg-gradient-to-r *):not(.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *):not(pre *):not(.bg-\[\#111827\] *):not(.bg-\[\#0f151b\] *),
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light header :is(.text-stone-500, .text-stone-400, .text-gray-500, .text-gray-400),
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside :is(.text-stone-500, .text-stone-400, .text-gray-500, .text-gray-400):not(.from-\[\#FF3030\] *):not(.bg-\[\#FF3030\] *) {
+  color: #71717A !important;
+}
+
+/* Crisp Deep Orange text & soft chips inside Light User Panel */
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
   .text-\[\#FF3030\],
   .text-red-600,
   .text-red-500,
   .text-red-700,
-  .text-rose-700
-) {
+  .text-rose-700,
+  .hover\:text-red-600:hover,
+  .hover\:text-\[\#FF3030\]:hover
+):not(button.bg-\[\#FF3030\] *):not(button.bg-red-600 *) {
   color: #C84918 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
+  .bg-red-50,
+  .bg-red-50\/50,
+  .bg-red-50\/60,
+  .bg-red-100,
+  .bg-red-100\/80,
+  .bg-\[\#FF3030\]\/10,
+  .bg-\[\#FF3030\]\/15,
+  .bg-\[\#FF3030\]\/20
+) {
+  background-color: rgba(200, 73, 24, 0.1) !important;
+  border-color: rgba(200, 73, 24, 0.28) !important;
+  color: #C84918 !important;
+}
+
+html[data-theme="charcoal-orange"] .user-panel-charcoal-light header .text-emerald-400 {
+  color: #047857 !important;
 }
 
 /* Preserve Trustpilot Official Green */

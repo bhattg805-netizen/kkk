@@ -1602,7 +1602,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const currentTabObj = navItems.find(n => n.id === activeTab) || navItems[0];
 
   return (
-    <div className={`min-h-screen overflow-x-clip ${isDarkMode ? 'user-panel-dark bg-[#101010] text-gray-100' : 'user-panel-cream bg-[#FAF7EE] text-stone-900'} flex flex-col font-sans antialiased selection:bg-[#FF3030] selection:text-white transition-colors duration-200`}>
+    <div className={`min-h-screen overflow-x-clip ${isDarkMode ? 'user-panel-dark bg-[#101010] text-gray-100' : isNewThemeLightOnly ? 'user-panel-cream user-panel-charcoal-light bg-[#F3F3F5] text-[#1D1D1F]' : 'user-panel-cream bg-[#FAF7EE] text-stone-900'} flex flex-col font-sans antialiased selection:bg-[#FF3030] selection:text-white transition-colors duration-200`}>
       {/* ========================================================================= */}
       {/* 1. TOP HEADER BAR */}
       {/* ========================================================================= */}
