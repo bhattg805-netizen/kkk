@@ -66,6 +66,7 @@ import { User, Category, Service, Order, Ticket as TicketType, Payment, Announce
 import { AnimatedLogo } from './AnimatedLogo.tsx';
 import { getCategoryIcon } from '../lib/icons.tsx';
 import { ServiceCategoryIcon } from './ServiceCategoryIcon.tsx';
+import { normalizeWebsiteThemeId } from '../lib/theme.ts';
 import {
   TikTokColorIcon,
   TikTokIcon,
@@ -286,15 +287,19 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   });
 
   // Theme State: YouthSMM Bold Red & Charcoal Dark (#101010, #1C1C1C, #FF3030)
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+  // Note: When the new Charcoal & Orange theme is active, User Panel stays Light Mode only.
+  const isNewThemeLightOnly = normalizeWebsiteThemeId(publicSettings?.activeTheme) === 'charcoal-orange';
+  const [userDarkModePref, setUserDarkModePref] = useState<boolean>(() => {
     const saved = localStorage.getItem('user_theme_mode');
     if (saved === 'cream' || saved === 'light') return false;
     return true; // Default to YouthSMM Bold Red & Dark Theme
   });
+  const isDarkMode = isNewThemeLightOnly ? false : userDarkModePref;
 
   const toggleTheme = () => {
-    const next = !isDarkMode;
-    setIsDarkMode(next);
+    if (isNewThemeLightOnly) return;
+    const next = !userDarkModePref;
+    setUserDarkModePref(next);
     localStorage.setItem('user_theme_mode', next ? 'dark' : 'cream');
   };
 
@@ -1704,23 +1709,25 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             )}
           </div>
 
-          {/* Dark Mode / Cream Mode Switcher Button */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={isDarkMode ? 'Switch to Cream Mode' : 'Switch to Dark Mode'}
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-              isDarkMode
-                ? 'bg-[#1C1C1C] border border-[#292929] text-amber-400 hover:bg-[#252525] hover:border-[#FF3030]/40'
-                : 'bg-white border border-[#EAE3D2] text-stone-700 hover:bg-[#F5F0E4]'
-            }`}
-          >
-            {isDarkMode ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-stone-700" />
-            )}
-          </button>
+          {/* Dark Mode / Cream Mode Switcher Button (hidden when new Light-only User Panel theme is active) */}
+          {!isNewThemeLightOnly && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDarkMode ? 'Switch to Cream Mode' : 'Switch to Dark Mode'}
+              className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                isDarkMode
+                  ? 'bg-[#1C1C1C] border border-[#292929] text-amber-400 hover:bg-[#252525] hover:border-[#FF3030]/40'
+                  : 'bg-white border border-[#EAE3D2] text-stone-700 hover:bg-[#F5F0E4]'
+              }`}
+            >
+              {isDarkMode ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-stone-700" />
+              )}
+            </button>
+          )}
 
           {/* User Profile Avatar Dropdown */}
           <div className="relative">

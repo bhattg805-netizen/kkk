@@ -92,12 +92,12 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
       >
         {/* Subtle Ambient Glow */}
         <div
-          className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-red-600 via-orange-500 to-rose-500 opacity-30 pointer-events-none"
+          className="animated-logo-glow absolute inset-0 rounded-2xl bg-gradient-to-tr from-red-600 via-orange-500 to-rose-500 opacity-30 pointer-events-none"
         />
 
         {/* Foreground Emblem Box */}
         <div
-          className={`${iconSizes[size]} relative rounded-2xl bg-gradient-to-br from-red-600 via-red-500 to-rose-600 border border-white/30 flex items-center justify-center overflow-hidden z-10 shadow-lg text-white shadow-red-500/20`}
+          className={`animated-logo-box ${iconSizes[size]} relative rounded-2xl bg-gradient-to-br from-red-600 via-red-500 to-rose-600 border border-white/30 flex items-center justify-center overflow-hidden z-10 shadow-lg text-white shadow-red-500/20`}
         >
           {logoImg ? (
             <img src={logoImg} alt={siteName} className="w-full h-full object-cover" decoding="async" referrerPolicy="no-referrer" />
@@ -147,7 +147,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
       {showText && (
         <div className="flex flex-col items-start leading-none">
           <div className="flex items-center">
-            <span className={`${textSizes[size]} font-black tracking-tight bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 bg-clip-text text-transparent group-hover:brightness-110 transition-all font-display`}>
+            <span className={`animated-logo-prefix ${textSizes[size]} font-black tracking-tight bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 bg-clip-text text-transparent group-hover:brightness-110 transition-all font-display`}>
               {prefix}
             </span>
 
@@ -158,7 +158,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
           </div>
 
           <div className="flex items-center space-x-1 mt-0.5">
-            <span className="text-[8px] font-black uppercase tracking-wider text-red-600 bg-red-500/10 border border-red-500/20 px-1.5 py-0.2 rounded font-mono">
+            <span className="animated-logo-badge text-[8px] font-black uppercase tracking-wider text-red-600 bg-red-500/10 border border-red-500/20 px-1.5 py-0.2 rounded font-mono">
               {badgeText}
             </span>
           </div>
