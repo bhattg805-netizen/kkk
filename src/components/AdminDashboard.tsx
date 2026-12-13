@@ -3039,7 +3039,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
               adminTheme === 'espresso'
                 ? 'bg-[#211c19] border-[#352b25] text-[#f5f0eb] hover:bg-[#28221f]'
                 : adminTheme === 'charcoal'
-                ? 'bg-[#2F2E31] border-[#3A393D] text-[#FF8356] hover:bg-[#38363B]'
+                ? 'bg-[#2F2E31] border-[#3A393D] text-[#E05A26] hover:bg-[#38363B]'
                 : adminTheme === 'light'
                 ? 'bg-white border-gray-200 text-gray-700 hover:bg-gray-100'
                 : 'bg-[#191C22] border-[#272B33] text-gray-300 hover:text-white'
@@ -3050,7 +3050,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
             {adminTheme === 'espresso' ? (
               <span className="text-xs">☕</span>
             ) : adminTheme === 'charcoal' ? (
-              <Palette className="w-4 h-4 text-[#FF8356]" />
+              <Palette className="w-4 h-4 text-[#E05A26]" />
             ) : adminTheme === 'light' ? (
               <Sun className="w-4 h-4 text-amber-500" />
             ) : (
@@ -3180,10 +3180,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
           }`}>
             <div className="flex items-center justify-between mb-1.5 px-0.5">
               <span className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 text-gray-400">
-                <Palette className="w-3 h-3 text-[#FF8356]" />
+                <Palette className="w-3 h-3 text-[#E05A26]" />
                 <span>Website Theme</span>
               </span>
-              {savingWebsiteTheme && <RefreshCw className="w-3 h-3 animate-spin text-[#FF8356]" />}
+              {savingWebsiteTheme && <RefreshCw className="w-3 h-3 animate-spin text-[#E05A26]" />}
             </div>
             <div className="grid grid-cols-2 gap-1">
               <button
@@ -3207,13 +3207,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                 onClick={() => handleApplyWebsiteTheme('charcoal-orange')}
                 className={`px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   activeWebsiteTheme === 'charcoal-orange'
-                    ? 'bg-[#FF8356] text-[#1D1D1F] shadow-xs font-black'
+                    ? 'bg-[#C84918] text-white shadow-xs font-black'
                     : adminTheme === 'light'
                     ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     : 'bg-white/5 text-gray-300 hover:bg-white/10'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-[#FF8356] border border-[#242426] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[#C84918] border border-[#242426] shrink-0" />
                 <span>Charcoal</span>
               </button>
             </div>
@@ -3433,7 +3433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                 onClick={() => selectAdminTheme('charcoal')}
                 className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg flex items-center space-x-1 sm:space-x-1.5 transition-all cursor-pointer ${
                   adminTheme === 'charcoal'
-                    ? 'bg-[#FF8356] text-[#1D1D1F] shadow-xs font-black'
+                    ? 'bg-[#C84918] text-white shadow-xs font-black'
                     : adminTheme === 'light'
                     ? 'text-gray-600 hover:text-gray-900'
                     : 'text-gray-400 hover:text-white'
@@ -8483,13 +8483,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
             <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2.5 rounded-xl bg-[#FF8356]/15 text-[#FF8356] border border-[#FF8356]/30 shrink-0">
+                  <div className="p-2.5 rounded-xl bg-[#C84918]/20 text-[#E05A26] border border-[#C84918]/40 shrink-0">
                     <Palette className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
                       <span>Website Color Theme</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FF8356]/15 text-[#FF8356] border border-[#FF8356]/30 font-mono uppercase">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C84918]/20 text-[#E05A26] border border-[#C84918]/40 font-mono uppercase">
                         Live Global Switcher
                       </span>
                     </h4>
@@ -8499,7 +8499,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                   </div>
                 </div>
                 {savingWebsiteTheme && (
-                  <div className="flex items-center gap-1.5 text-xs font-mono text-[#FF8356]">
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-[#E05A26]">
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     <span>Applying...</span>
                   </div>
@@ -8518,7 +8518,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                       className={`text-left p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden ${
                         isSelected
                           ? themeOpt.id === 'charcoal-orange'
-                            ? 'bg-[#1D1D1F] border-[#FF8356] ring-2 ring-[#FF8356]/30 shadow-lg'
+                            ? 'bg-[#1D1D1F] border-[#C84918] ring-2 ring-[#C84918]/35 shadow-lg'
                             : 'bg-red-950/20 border-red-500 ring-2 ring-red-500/25 shadow-lg'
                           : 'bg-[#0b101f] border-white/10 hover:border-white/25'
                       }`}
@@ -8531,7 +8531,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                               <span
                                 className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider ${
                                   themeOpt.id === 'charcoal-orange'
-                                    ? 'bg-[#FF8356] text-[#1D1D1F]'
+                                    ? 'bg-[#C84918] text-white'
                                     : 'bg-red-600 text-white'
                                 }`}
                               >
@@ -8545,7 +8545,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
                             isSelected
                               ? themeOpt.id === 'charcoal-orange'
-                                ? 'border-[#FF8356] bg-[#FF8356] text-[#1D1D1F]'
+                                ? 'border-[#C84918] bg-[#C84918] text-white'
                                 : 'border-red-500 bg-red-600 text-white'
                               : 'border-gray-600'
                           }`}
