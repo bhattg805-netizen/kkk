@@ -1,12 +1,70 @@
+export interface WebsiteThemeOption {
+  id: 'default' | 'charcoal-orange';
+  name: string;
+  subtitle: string;
+  swatches: {
+    bg: string;
+    card: string;
+    input: string;
+    accent: string;
+    text: string;
+    border: string;
+  };
+}
+
+export const WEBSITE_THEME_OPTIONS: WebsiteThemeOption[] = [
+  {
+    id: 'default',
+    name: 'YouthSMM Classic (Default)',
+    subtitle: 'Original warm cream homepage & signature bold red dashboard accents.',
+    swatches: {
+      bg: '#FAF7EE',
+      card: '#FFFDF9',
+      input: '#141414',
+      accent: '#FF3030',
+      text: '#1C1917',
+      border: '#EAE3D2',
+    },
+  },
+  {
+    id: 'charcoal-orange',
+    name: 'Dark Charcoal & Orange',
+    subtitle: 'Dark charcoal surfaces (#242426 / #2F2E31), deep black inputs (#1D1D1F) & vibrant orange (#FF8356) accents.',
+    swatches: {
+      bg: '#242426',
+      card: '#2F2E31',
+      input: '#1D1D1F',
+      accent: '#FF8356',
+      text: '#FFFFFF',
+      border: '#3A393D',
+    },
+  },
+];
+
 export const themeDefinitions: Record<string, Record<string, string>> = {
   default: {
     '--theme-bg': '#101010',
     '--theme-card-bg': '#1C1C1C',
+    '--theme-input-bg': '#141414',
     '--theme-primary': '#FF3030',
     '--theme-accent': '#FF4D4D',
     '--theme-text': '#FFFFFF',
+    '--theme-text-secondary': '#D1D5DB',
+    '--theme-text-muted': '#9CA3AF',
     '--theme-border': '#292929',
     '--theme-glow-color': 'rgba(255, 48, 48, 0.15)',
+  },
+  'charcoal-orange': {
+    '--theme-bg': '#242426',
+    '--theme-card-bg': '#2F2E31',
+    '--theme-input-bg': '#1D1D1F',
+    '--theme-primary': '#FF8356',
+    '--theme-accent': '#FF8356',
+    '--theme-text': '#FFFFFF',
+    '--theme-text-secondary': '#C5C5C5',
+    '--theme-text-muted': '#A5A5A5',
+    '--theme-border': '#3A393D',
+    '--theme-glow-color': 'rgba(255, 131, 86, 0.14)',
   },
   eternal: {
     '--theme-bg': '#090314',
@@ -43,14 +101,26 @@ export const themeDefinitions: Record<string, Record<string, string>> = {
     '--theme-text': '#1e293b',
     '--theme-border': 'rgba(15, 23, 42, 0.08)',
     '--theme-glow-color': 'rgba(79, 70, 229, 0.05)',
-  }
+  },
 };
 
+export function normalizeWebsiteThemeId(themeId?: string | null): string {
+  if (!themeId || themeId === 'candid' || themeId === 'default') return 'default';
+  if (themeId === 'charcoal-orange') return 'charcoal-orange';
+  return themeId === 'eteral' ? 'eternal' : themeId;
+}
+
 export function applyThemeVariables(themeId: string) {
-  const normalizedId = themeId === 'eteral' ? 'eternal' : themeId;
+  if (typeof document === 'undefined') return;
+  const normalizedId = normalizeWebsiteThemeId(themeId);
   const active = themeDefinitions[normalizedId] || themeDefinitions.default;
   Object.entries(active).forEach(([key, val]) => {
     document.documentElement.style.setProperty(key, val);
   });
   document.documentElement.setAttribute('data-theme', normalizedId);
+
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+  if (themeColorMeta) {
+    themeColorMeta.content = normalizedId === 'charcoal-orange' ? '#242426' : '#FF3030';
+  }
 }

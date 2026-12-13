@@ -133,11 +133,11 @@ export const LoginPlatformMarquee: React.FC = () => {
       <h2 id="platforms-heading" className="sr-only">Supported Social Media Platforms</h2>
       {/* Subtle edge fade gradient masks for high-end polish */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-5 sm:w-20 md:w-32 bg-gradient-to-r from-[#FAF7EE] via-[#FAF7EE]/85 to-transparent z-10"
+        className="marquee-fade-left pointer-events-none absolute inset-y-0 left-0 w-5 sm:w-20 md:w-32 bg-gradient-to-r from-[#FAF7EE] via-[#FAF7EE]/85 to-transparent z-10"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-5 sm:w-20 md:w-32 bg-gradient-to-l from-[#FAF7EE] via-[#FAF7EE]/85 to-transparent z-10"
+        className="marquee-fade-right pointer-events-none absolute inset-y-0 right-0 w-5 sm:w-20 md:w-32 bg-gradient-to-l from-[#FAF7EE] via-[#FAF7EE]/85 to-transparent z-10"
         aria-hidden="true"
       />
 

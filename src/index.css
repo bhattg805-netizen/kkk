@@ -976,3 +976,570 @@ body {
   }
 }
 
+/* ==========================================================================
+   GLOBAL WEBSITE THEME: DARK CHARCOAL & ORANGE (charcoal-orange)
+   Palette:
+     - Main Page Background:    #242426
+     - Card / Box Background:   #2F2E31
+     - Input / Deep Surface:    #1D1D1F
+     - Primary Accent / Button: #FF8356 (Hover: #F06E40)
+     - Primary Text:            #FFFFFF
+     - Secondary Text:          #C5C5C5
+     - Muted Text:              #A5A5A5
+     - Border Color:            #3A393D
+   Strictly color-only overrides; never overrides .admin-panel-root or QR codes.
+   ========================================================================== */
+html[data-theme="charcoal-orange"],
+html[data-theme="charcoal-orange"] body {
+  background-color: #242426 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="charcoal-orange"] ::-webkit-scrollbar-track {
+  background: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] ::-webkit-scrollbar-thumb {
+  background: #3A393D !important;
+}
+
+html[data-theme="charcoal-orange"] ::-webkit-scrollbar-thumb:hover {
+  background: #FF8356 !important;
+}
+
+/* Main Page Backgrounds (Login, Loading, Suspended, User Dashboard Cream & Dark) */
+html[data-theme="charcoal-orange"] .bg-\[\#FAF7EE\]:not(.admin-panel-root):not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-\[\#101010\]:not(.admin-panel-root):not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .user-panel-dark,
+html[data-theme="charcoal-orange"] .user-panel-cream,
+html[data-theme="charcoal-orange"] .user-panel-dark aside,
+html[data-theme="charcoal-orange"] .user-panel-cream aside {
+  background-color: #242426 !important;
+  color: #FFFFFF !important;
+}
+
+@media (min-width: 768px) {
+  html[data-theme="charcoal-orange"] .user-panel-dark aside.md\:bg-transparent,
+  html[data-theme="charcoal-orange"] .user-panel-cream aside.md\:bg-transparent {
+    background-color: transparent !important;
+  }
+}
+
+/* Warm ambient hero glows tuned subtly to Orange */
+html[data-theme="charcoal-orange"] .bg-amber-200\/25:not(.admin-panel-root):not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-amber-100\/30:not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: rgba(255, 131, 86, 0.08) !important;
+}
+
+/* Card, Box, Navbar, Footer, Drawer & Modal Surfaces -> #2F2E31 */
+html[data-theme="charcoal-orange"] :is(
+  .bg-\[\#FFFDF9\],
+  .bg-\[\#FFFDF9\]\/98,
+  .bg-\[\#FFFDF9\]\/95,
+  .bg-\[\#FFFDF9\]\/90,
+  .bg-\[\#1C1C1C\],
+  .bg-\[\#161616\],
+  .bg-\[\#111827\],
+  .bg-\[\#0e1424\],
+  .bg-\[\#0f172a\],
+  .bg-\[\#14171D\],
+  .bg-\[\#15181E\],
+  .bg-white
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+  background-color: #2F2E31 !important;
+  color: #FFFFFF !important;
+}
+
+/* Keep sticky headers crisp & translucent charcoal */
+html[data-theme="charcoal-orange"] .user-panel-dark header,
+html[data-theme="charcoal-orange"] .user-panel-cream header {
+  background-color: rgba(47, 46, 49, 0.96) !important;
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+}
+
+/* Keep white scannable QR code wrappers pure white */
+html[data-theme="charcoal-orange"] .qr-preserve-white {
+  background-color: #FFFFFF !important;
+  color: #111827 !important;
+}
+
+/* Nested Boxes, Secondary Surfaces, Dropdown Wells, Table Headers -> #1D1D1F */
+html[data-theme="charcoal-orange"] :is(
+  .bg-\[\#F5F0E4\],
+  .bg-\[\#F5EFE0\],
+  .bg-\[\#EFE8DA\],
+  .bg-\[\#141414\],
+  .bg-\[\#0f151b\],
+  .bg-\[\#0f1216\],
+  .bg-\[\#0b101f\],
+  .bg-\[\#0a0e1a\],
+  .bg-\[\#131b2e\],
+  .bg-\[\#191C22\],
+  .bg-\[\#252525\],
+  .bg-gray-50,
+  .bg-gray-50\/80,
+  .bg-gray-50\/70,
+  .bg-gray-50\/60,
+  .bg-stone-50\/60,
+  .bg-gray-100,
+  .bg-gray-100\/90,
+  .bg-gray-100\/80,
+  .bg-gray-900\/95,
+  .bg-stone-900\/30
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+}
+
+/* Dropdown & Interactive Hover States */
+html[data-theme="charcoal-orange"] :is(
+  .hover\:bg-\[\#F5F0E4\],
+  .hover\:bg-\[\#EFE8DA\],
+  .hover\:bg-\[\#252525\],
+  .hover\:bg-\[\#1C1C1C\],
+  .hover\:bg-\[\#FAF7EE\]\/50,
+  .hover\:bg-gray-50,
+  .hover\:bg-gray-100,
+  .hover\:bg-red-50
+):not(.admin-panel-root):not(.admin-panel-root *):hover {
+  background-color: #38363B !important;
+  color: #FFFFFF !important;
+}
+
+/* Form Inputs, Textareas, Selects, Checkboxes -> Deep Black #1D1D1F */
+html[data-theme="charcoal-orange"] :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+  caret-color: #FF8356 !important;
+}
+
+html[data-theme="charcoal-orange"] :is(input, textarea):not(.admin-panel-root):not(.admin-panel-root *)::placeholder {
+  color: #A5A5A5 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="charcoal-orange"] :is(input, select, textarea):not(.admin-panel-root):not(.admin-panel-root *):focus {
+  border-color: #FF8356 !important;
+  box-shadow: 0 0 0 2px rgba(255, 131, 86, 0.22) !important;
+  outline: none !important;
+}
+
+html[data-theme="charcoal-orange"] select option:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] select optgroup:not(.admin-panel-root *) {
+  background-color: #1D1D1F !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="charcoal-orange"] input[type="checkbox"]:not(.admin-panel-root):not(.admin-panel-root *) {
+  accent-color: #FF8356;
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+}
+
+/* Borders & Dividers -> #3A393D */
+html[data-theme="charcoal-orange"] :is(
+  .border-\[\#EAE3D2\],
+  .border-\[\#E0D5BE\],
+  .border-\[\#D8CEB8\],
+  .border-\[\#D8CEB9\],
+  .border-\[\#292929\],
+  .border-\[\#2A2A2A\],
+  .border-\[\#262626\],
+  .border-\[\#242424\],
+  .border-\[\#282828\],
+  .border-\[\#2D2D2D\],
+  .border-\[\#272B33\],
+  .border-gray-100,
+  .border-gray-200,
+  .border-gray-200\/80,
+  .border-gray-300,
+  .border-gray-800,
+  .border-gray-800\/80,
+  .border-stone-200,
+  .border-stone-800,
+  .border-white\/5,
+  .border-white\/10,
+  .border-white\/15,
+  .border-white\/20,
+  .divide-\[\#EAE3D2\],
+  .divide-gray-100,
+  .divide-gray-800
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  border-color: #3A393D !important;
+}
+
+html[data-theme="charcoal-orange"] .bg-\[\#EAE3D2\]:not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: #3A393D !important;
+}
+
+/* Hover Borders */
+html[data-theme="charcoal-orange"] :is(
+  .hover\:border-\[\#D8CEB9\],
+  .hover\:border-\[\#FF3030\],
+  .hover\:border-\[\#FF3030\]\/40,
+  .hover\:border-\[\#FF3030\]\/50,
+  .hover\:border-red-300
+):not(.admin-panel-root):not(.admin-panel-root *):hover {
+  border-color: #FF8356 !important;
+}
+
+/* AnimatedLogo & Marquee Fade Masks */
+html[data-theme="charcoal-orange"] .animated-logo-suffix {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="charcoal-orange"] .animated-logo-dot {
+  color: #FF8356 !important;
+}
+
+html[data-theme="charcoal-orange"] .marquee-fade-left {
+  background-image: linear-gradient(to right, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
+}
+
+html[data-theme="charcoal-orange"] .marquee-fade-right {
+  background-image: linear-gradient(to left, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
+}
+
+/* Primary Text (#FFFFFF), Secondary Text (#C5C5C5), Muted Text (#A5A5A5) */
+html[data-theme="charcoal-orange"] :is(
+  .text-stone-900,
+  .text-stone-800,
+  .text-gray-900,
+  .text-gray-800,
+  .text-gray-100,
+  .text-gray-200
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  .text-stone-700,
+  .text-stone-600,
+  .text-gray-700,
+  .text-gray-600,
+  .text-gray-300
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+  color: #C5C5C5 !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  .text-stone-500,
+  .text-stone-400,
+  .text-gray-500,
+  .text-gray-400
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+  color: #A5A5A5 !important;
+}
+
+/* Primary Accent Buttons & Active States -> #FF8356 with dark readable text #1D1D1F */
+html[data-theme="charcoal-orange"] :is(
+  button.bg-\[\#FF3030\],
+  button.bg-red-600,
+  button.from-red-600,
+  a.bg-\[\#FF3030\],
+  a.bg-red-600,
+  a.from-red-600,
+  .bg-\[\#FF3030\].text-white,
+  .bg-red-600.text-white
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: #FF8356 !important;
+  background-image: none !important;
+  color: #1D1D1F !important;
+  border-color: #FF8356 !important;
+  box-shadow: 0 8px 20px -6px rgba(255, 131, 86, 0.32) !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  button.bg-\[\#FF3030\],
+  button.bg-red-600,
+  button.from-red-600,
+  a.bg-\[\#FF3030\],
+  a.bg-red-600,
+  a.from-red-600
+):not(.admin-panel-root):not(.admin-panel-root *) :is(span, svg, strong) {
+  color: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  button.bg-\[\#FF3030\],
+  button.bg-red-600,
+  button.from-red-600,
+  a.bg-\[\#FF3030\],
+  a.bg-red-600,
+  a.from-red-600
+):not(.admin-panel-root):not(.admin-panel-root *):hover {
+  background-color: #F06E40 !important;
+  background-image: none !important;
+  border-color: #F06E40 !important;
+  color: #1D1D1F !important;
+}
+
+/* Sidebar Active Nav Item Icon Chip & Step Number Badges */
+html[data-theme="charcoal-orange"] .bg-\[\#FF3030\] .bg-white\/20:not(.admin-panel-root *) {
+  background-color: rgba(29, 29, 31, 0.14) !important;
+}
+
+/* Top Announcement Bar & Wallet / Balance Card Gradient Accent -> Orange */
+html[data-theme="charcoal-orange"] :is(
+  .from-\[\#FF3030\],
+  .from-red-600.via-rose-600
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background: linear-gradient(135deg, #FF8356 0%, #EE6D40 100%) !important;
+  color: #1D1D1F !important;
+  border-color: rgba(255, 131, 86, 0.45) !important;
+  box-shadow: 0 10px 26px -8px rgba(255, 131, 86, 0.28) !important;
+}
+
+html[data-theme="charcoal-orange"] .from-\[\#FF3030\]:not(.admin-panel-root *) :is(
+  div, span, button, a
+) {
+  color: #1D1D1F !important;
+}
+
+html[data-theme="charcoal-orange"] .from-\[\#FF3030\]:not(.admin-panel-root *) .bg-white\/20 {
+  background-color: rgba(29, 29, 31, 0.14) !important;
+}
+
+html[data-theme="charcoal-orange"] .from-\[\#FF3030\]:not(.admin-panel-root *) .bg-black\/20 {
+  background-color: rgba(29, 29, 31, 0.22) !important;
+}
+
+html[data-theme="charcoal-orange"] .from-\[\#FF3030\]:not(.admin-panel-root *) .bg-white {
+  background-color: #1D1D1F !important;
+}
+
+/* Accent Text, Links, Highlights & Active Badges -> #FF8356 */
+html[data-theme="charcoal-orange"] :is(
+  .text-\[\#FF3030\],
+  .text-\[\#FF4D4D\],
+  .text-\[\#ef1b1b\],
+  .text-red-600,
+  .text-red-500,
+  .text-red-400,
+  .text-rose-500,
+  .text-rose-400,
+  .hover\:text-red-600:hover,
+  .hover\:text-\[\#FF3030\]:hover,
+  .group:hover .group-hover\:text-red-600
+):not(.admin-panel-root):not(.admin-panel-root *):not(button.bg-\[\#FF3030\] *):not(button.bg-red-600 *) {
+  color: #FF8356 !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  .bg-\[\#ef1b1b\],
+  .bg-red-500
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: #FF8356 !important;
+}
+
+/* Soft Accent Tint Badges & Chips */
+html[data-theme="charcoal-orange"] :is(
+  .bg-red-50,
+  .bg-red-50\/50,
+  .bg-red-50\/60,
+  .bg-red-100,
+  .bg-red-100\/80,
+  .bg-red-600\/10,
+  .bg-red-600\/15,
+  .bg-\[\#FF3030\]\/10,
+  .bg-\[\#FF3030\]\/15,
+  .bg-\[\#FF3030\]\/20,
+  .bg-red-950\/20,
+  .bg-red-950\/30,
+  .bg-red-950\/60,
+  .bg-rose-100\/80
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: rgba(255, 131, 86, 0.14) !important;
+  border-color: rgba(255, 131, 86, 0.3) !important;
+  color: #FF8356 !important;
+}
+
+html[data-theme="charcoal-orange"] :is(
+  .text-red-700,
+  .text-rose-700
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  color: #FF8356 !important;
+}
+
+/* Preserve Emerald / Amber / Blue Semantic Readability Badges */
+html[data-theme="charcoal-orange"] :is(
+  .bg-emerald-50,
+  .bg-emerald-50\/70,
+  .bg-emerald-50\/90,
+  .bg-emerald-100,
+  .bg-emerald-100\/70,
+  .bg-emerald-100\/80
+):not(.admin-panel-root):not(.admin-panel-root *) {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+  color: #34d399 !important;
+}
+
+html[data-theme="charcoal-orange"] .text-emerald-700:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .text-emerald-600:not(.admin-panel-root *) {
+  color: #34d399 !important;
+}
+
+html[data-theme="charcoal-orange"] .bg-amber-50:not(.admin-panel-root *) {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fbbf24 !important;
+}
+
+html[data-theme="charcoal-orange"] .bg-blue-50:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-purple-50:not(.admin-panel-root *) {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.28) !important;
+  color: #93c5fd !important;
+}
+
+/* Tables inside User Dashboard & Public Service Modals */
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) thead th {
+  background-color: #1D1D1F !important;
+  color: #C5C5C5 !important;
+  border-color: #3A393D !important;
+}
+
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody td {
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody tr:hover {
+  background-color: #363539 !important;
+}
+
+/* Mobile Floating Bottom Nav Pill */
+html[data-theme="charcoal-orange"] .user-panel-dark nav.fixed,
+html[data-theme="charcoal-orange"] .user-panel-cream nav.fixed {
+  background-color: rgba(47, 46, 49, 0.96) !important;
+  border-color: #3A393D !important;
+}
+
+/* Floating AI Support Chat Panel */
+html[data-theme="charcoal-orange"] .fixed .bg-\[\#14171D\]:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .fixed .bg-\[\#15181E\]:not(.admin-panel-root *) {
+  background-color: #2F2E31 !important;
+  border-color: #3A393D !important;
+}
+
+/* Preserve Trustpilot Official Green */
+html[data-theme="charcoal-orange"] .bg-\[\#00b67a\] {
+  background-color: #00b67a !important;
+}
+html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
+  color: #00b67a !important;
+}
+
+/* ==========================================================================
+   Admin Panel Optional Charcoal & Orange Theme Mode (.admin-panel-charcoal)
+   ========================================================================== */
+.admin-panel-charcoal {
+  background-color: #242426 !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel-charcoal aside {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+  color: #C5C5C5 !important;
+}
+
+.admin-panel-charcoal aside button:hover {
+  background-color: #2F2E31 !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel-charcoal aside button.border-l-2 {
+  background-color: rgba(255, 131, 86, 0.14) !important;
+  color: #FF8356 !important;
+  border-left-color: #FF8356 !important;
+}
+
+.admin-panel-charcoal .glass-card,
+.admin-panel-charcoal .bg-\[\#111827\],
+.admin-panel-charcoal .bg-\[\#0f172a\],
+.admin-panel-charcoal .bg-\[\#0a0f1d\],
+.admin-panel-charcoal .bg-\[\#13192b\],
+.admin-panel-charcoal .bg-\[\#182238\],
+.admin-panel-charcoal .bg-\[\#1a2236\],
+.admin-panel-charcoal .bg-\[\#15181E\],
+.admin-panel-charcoal .bg-\[\#211c19\] {
+  background-color: #2F2E31 !important;
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel-charcoal .bg-\[\#0b101f\],
+.admin-panel-charcoal .bg-\[\#090d1a\],
+.admin-panel-charcoal .bg-\[\#030712\],
+.admin-panel-charcoal .bg-\[\#0e1528\],
+.admin-panel-charcoal .bg-\[\#0f1527\],
+.admin-panel-charcoal .bg-\[\#191C22\],
+.admin-panel-charcoal .bg-\[\#0D0F12\],
+.admin-panel-charcoal .bg-black\/40,
+.admin-panel-charcoal .bg-slate-900\/50 {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+}
+
+.admin-panel-charcoal input,
+.admin-panel-charcoal select,
+.admin-panel-charcoal textarea {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel-charcoal input::placeholder,
+.admin-panel-charcoal textarea::placeholder {
+  color: #A5A5A5 !important;
+}
+
+.admin-panel-charcoal input:focus,
+.admin-panel-charcoal select:focus,
+.admin-panel-charcoal textarea:focus {
+  border-color: #FF8356 !important;
+  box-shadow: 0 0 0 2px rgba(255, 131, 86, 0.2) !important;
+}
+
+.admin-panel-charcoal table th {
+  background-color: #1D1D1F !important;
+  border-color: #3A393D !important;
+  color: #C5C5C5 !important;
+}
+
+.admin-panel-charcoal table td {
+  border-color: #3A393D !important;
+  color: #FFFFFF !important;
+}
+
+.admin-panel-charcoal table tr:hover {
+  background-color: #353438 !important;
+}
+
+.admin-panel-charcoal .border-\[\#272B33\],
+.admin-panel-charcoal .border-gray-800,
+.admin-panel-charcoal .border-white\/5,
+.admin-panel-charcoal .border-white\/10,
+.admin-panel-charcoal .border-white\/15,
+.admin-panel-charcoal .border-white\/20 {
+  border-color: #3A393D !important;
+}
+
+.admin-panel-charcoal .text-gray-300 {
+  color: #C5C5C5 !important;
+}
+
+.admin-panel-charcoal .text-gray-400,
+.admin-panel-charcoal .text-gray-500 {
+  color: #A5A5A5 !important;
+}
+
+

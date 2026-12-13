@@ -813,7 +813,7 @@ export const AddFundsSection: React.FC<AddFundsSectionProps> = ({
                     <div className={`md:col-span-5 p-4 rounded-2xl border flex flex-col items-center text-center space-y-3 ${
                       isDarkMode ? 'bg-[#141414] border-[#262626]' : 'bg-gray-50 border-gray-200'
                     }`}>
-                      <div className="bg-white p-3 rounded-2xl shadow-md border border-[#00BAF2]/30">
+                      <div className="qr-preserve-white bg-white p-3 rounded-2xl shadow-md border border-[#00BAF2]/30">
                         <img
                           src={activePaytmOrder.qrCodeData}
                           alt={`Paytm QR Code for ₹${Number(activePaytmOrder.amount).toFixed(2)}`}
@@ -1088,7 +1088,7 @@ export const AddFundsSection: React.FC<AddFundsSectionProps> = ({
                     <div className={`md:col-span-5 p-4 rounded-2xl border flex flex-col items-center text-center space-y-3 ${
                       isDarkMode ? 'bg-[#141414] border-[#262626]' : 'bg-gray-50 border-gray-200'
                     }`}>
-                      <div className="bg-white p-3 rounded-2xl shadow-md">
+                      <div className="qr-preserve-white bg-white p-3 rounded-2xl shadow-md">
                         <img
                           src={activeCryptoInvoice.qrCodeData}
                           alt={`${activeCryptoInvoice.cryptoCurrency} ${activeCryptoInvoice.network} Payment QR`}
@@ -1389,7 +1389,7 @@ export const AddFundsSection: React.FC<AddFundsSectionProps> = ({
 
               {/* QR Image Box */}
               <div className="flex flex-col items-center justify-center space-y-3 pt-2">
-                <div className="p-3 sm:p-3.5 rounded-2xl bg-white shadow-xl border-2 border-[#FF3030]/40 shrink-0 max-w-full group">
+                <div className="qr-preserve-white p-3 sm:p-3.5 rounded-2xl bg-white shadow-xl border-2 border-[#FF3030]/40 shrink-0 max-w-full group">
                   <img
                     src={qrType === 'bharatpe' ? officialBharatPeQrUrl : dynamicQrUrl}
                     alt={`BharatPe UPI QR for ₹${lockedAmount}`}

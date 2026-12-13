@@ -151,9 +151,9 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
               {prefix}
             </span>
 
-            <span className={`${textSizes[size]} font-black tracking-tight ${isSuffixLight ? 'text-white' : 'text-gray-900'} ml-0.5 flex items-center font-display`}>
+            <span className={`animated-logo-suffix ${textSizes[size]} font-black tracking-tight ${isSuffixLight ? 'text-white' : 'text-gray-900'} ml-0.5 flex items-center font-display`}>
               {suffix}
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-600 ml-1 shadow-xs shadow-red-500/50" />
+              <span className="animated-logo-dot inline-block w-1.5 h-1.5 rounded-full bg-red-600 ml-1 shadow-xs shadow-red-500/50" />
             </span>
           </div>
 

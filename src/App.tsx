@@ -59,6 +59,13 @@ if (typeof window !== 'undefined') {
       }
       fetchPublicSettings();
     }
+    const cachedSettingsRaw = localStorage.getItem('youthsmm_public_settings');
+    if (cachedSettingsRaw) {
+      const parsedSettings = JSON.parse(cachedSettingsRaw);
+      if (parsedSettings?.activeTheme) {
+        applyThemeVariables(parsedSettings.activeTheme);
+      }
+    }
   } catch {
     loadLoginPageChunk();
   }
@@ -188,13 +195,28 @@ function AppContent() {
 
   // Fetch and apply public settings
   useEffect(() => {
+    const applySettingsTheme = (data: any) => {
+      if (data?.activeTheme) {
+        applyThemeVariables(data.activeTheme);
+      } else {
+        applyThemeVariables('default');
+      }
+    };
+
     const handleSettingsUpdated = () => {
       try {
         const stored = localStorage.getItem('youthsmm_public_settings');
-        if (stored) setPublicSettings(JSON.parse(stored));
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setPublicSettings(parsed);
+          applySettingsTheme(parsed);
+        }
       } catch (_) {}
       fetchPublicSettings({ force: true }).then((data) => {
-        if (data) setPublicSettings(data);
+        if (data) {
+          setPublicSettings(data);
+          applySettingsTheme(data);
+        }
       });
     };
     window.addEventListener('youthsmm_settings_updated', handleSettingsUpdated);
@@ -205,11 +227,7 @@ function AppContent() {
         setPublicSettings(data);
 
         // Apply active theme
-        if (data.activeTheme) {
-          applyThemeVariables(data.activeTheme);
-        } else {
-          applyThemeVariables('default');
-        }
+        applySettingsTheme(data);
 
         // 1. Favicon (Preserve custom favicon if provided)
         if (data.favicon) {
