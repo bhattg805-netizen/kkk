@@ -1003,13 +1003,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         ) : isAnyPublicModalOpen ? (
           <div className="min-h-[60vh]" aria-hidden="true" />
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-x-8 lg:gap-x-12 gap-y-6 md:gap-y-7 items-center">
           
           {/* ========================================================================= */}
-          {/* LEFT SIDE: HERO SECTION (Mobile order: 2, 3, 4, 5, 6, 7) */}
+          {/* LEFT SIDE TOP: HERO SECTION (Mobile order: 1, Desktop: Top-Left) */}
           {/* ========================================================================= */}
           <div
-            className="md:col-span-6 lg:col-span-7 flex flex-col space-y-5 sm:space-y-6 text-left"
+            className={`order-1 md:order-none md:col-span-6 lg:col-span-7 md:col-start-1 md:row-start-1 ${loginConfig.main.showLiveTicker ? 'md:self-end' : 'md:self-center'} flex flex-col space-y-5 sm:space-y-6 text-left`}
           >
             {/* 2. Badge: MAIN SMM PROVIDER */}
             {loginConfig.main.showHeroBadge && (
@@ -1075,24 +1075,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 </a>
               )}
             </div>
-
-            {/* 7. Live-order/service ticker */}
-            {loginConfig.main.showLiveTicker && (
-              <div className="pt-2">
-                <LoginLiveTicker
-                  title={loginConfig.main.liveTickerTitle}
-                  badgeText={loginConfig.main.liveTickerBadge}
-                />
-              </div>
-            )}
           </div>
 
+          {/* 7. Live-order/service ticker (Mobile order: 3 below login box, Desktop: Bottom-Left) */}
+          {loginConfig.main.showLiveTicker && (
+            <div className="order-3 md:order-none md:col-span-6 lg:col-span-7 md:col-start-1 md:row-start-2 md:self-start pt-0 md:pt-1">
+              <LoginLiveTicker
+                title={loginConfig.main.liveTickerTitle}
+                badgeText={loginConfig.main.liveTickerBadge}
+              />
+            </div>
+          )}
+
           {/* ========================================================================= */}
-          {/* RIGHT SIDE: AUTHENTICATION FORM + RATING (Mobile order: 8, 9) */}
+          {/* RIGHT SIDE: AUTHENTICATION FORM + RATING (Mobile order: 2, Desktop: Right Col) */}
           {/* ========================================================================= */}
           <div
             id="auth-form-card"
-            className="md:col-span-6 lg:col-span-5 w-full flex flex-col items-center space-y-4"
+            className="order-2 md:order-none md:col-span-6 lg:col-span-5 md:col-start-7 lg:col-start-8 md:row-start-1 md:row-span-2 w-full flex flex-col items-center space-y-4"
           >
             {/* 8. Existing Sign In/Register Form Card */}
             <div className="w-full bg-[#FFFDF9] rounded-3xl border border-[#EAE3D2] shadow-xl shadow-stone-300/30 p-6 sm:p-8 relative">
