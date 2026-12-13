@@ -1008,8 +1008,8 @@ html[data-theme="charcoal-orange"] ::-webkit-scrollbar-thumb:hover {
 }
 
 /* Main Page Backgrounds (Public Login, Loading, Suspended, Dark User Panel) */
-html[data-theme="charcoal-orange"] .bg-\[\#FAF7EE\]:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] .bg-\[\#101010\]:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *),
+html[data-theme="charcoal-orange"] .bg-\[\#FAF7EE\]:not(.admin-panel-root):not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-\[\#101010\]:not(.admin-panel-root):not(.admin-panel-root *),
 html[data-theme="charcoal-orange"] .user-panel-dark,
 html[data-theme="charcoal-orange"] .user-panel-dark aside {
   background-color: #242426 !important;
@@ -1023,12 +1023,12 @@ html[data-theme="charcoal-orange"] .user-panel-dark aside {
 }
 
 /* Warm ambient hero glows tuned subtly to Deep Burnt Orange */
-html[data-theme="charcoal-orange"] .bg-amber-200\/25:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] .bg-amber-100\/30:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .bg-amber-200\/25:not(.admin-panel-root):not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-amber-100\/30:not(.admin-panel-root):not(.admin-panel-root *) {
   background-color: rgba(200, 73, 24, 0.08) !important;
 }
 
-/* Card, Box, Navbar, Footer, Drawer & Modal Surfaces -> #2F2E31 (excluding Light User Panel) */
+/* Card, Box, Navbar, Footer, Drawer & Modal Surfaces -> #2F2E31 */
 html[data-theme="charcoal-orange"] :is(
   .bg-\[\#FFFDF9\],
   .bg-\[\#FFFDF9\]\/98,
@@ -1042,7 +1042,7 @@ html[data-theme="charcoal-orange"] :is(
   .bg-\[\#14171D\],
   .bg-\[\#15181E\],
   .bg-white
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   background-color: #2F2E31 !important;
   color: #FFFFFF !important;
 }
@@ -1083,7 +1083,7 @@ html[data-theme="charcoal-orange"] :is(
   .bg-gray-100\/80,
   .bg-gray-900\/95,
   .bg-stone-900\/30
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
 }
@@ -1098,24 +1098,24 @@ html[data-theme="charcoal-orange"] :is(
   .hover\:bg-gray-50,
   .hover\:bg-gray-100,
   .hover\:bg-red-50
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):hover {
+):not(.admin-panel-root):not(.admin-panel-root *):hover {
   background-color: #38363B !important;
   color: #FFFFFF !important;
 }
 
-/* Form Inputs, Textareas, Selects, Checkboxes -> Deep Black #1D1D1F (public dark views) */
+/* Form Inputs, Textareas, Selects, Checkboxes -> Deep Black #1D1D1F */
 html[data-theme="charcoal-orange"] :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select,
   textarea
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
+):not(.admin-panel-root):not(.admin-panel-root *) {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
   color: #FFFFFF !important;
   caret-color: #E05A26 !important;
 }
 
-html[data-theme="charcoal-orange"] :is(input, textarea):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *)::placeholder {
+html[data-theme="charcoal-orange"] :is(input, textarea):not(.admin-panel-root):not(.admin-panel-root *)::placeholder {
   color: #A5A5A5 !important;
   opacity: 1 !important;
 }
@@ -1126,22 +1126,19 @@ html[data-theme="charcoal-orange"] :is(input, select, textarea):not(.admin-panel
   outline: none !important;
 }
 
-html[data-theme="charcoal-orange"] select option:not(.admin-panel-root *):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] select optgroup:not(.admin-panel-root *):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] select option:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] select optgroup:not(.admin-panel-root *) {
   background-color: #1D1D1F !important;
   color: #FFFFFF !important;
 }
 
 html[data-theme="charcoal-orange"] input[type="checkbox"]:not(.admin-panel-root):not(.admin-panel-root *) {
   accent-color: #C84918;
-}
-
-html[data-theme="charcoal-orange"] input[type="checkbox"]:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
   background-color: #1D1D1F !important;
   border-color: #3A393D !important;
 }
 
-/* Borders & Dividers -> #3A393D (public dark views) */
+/* Borders & Dividers -> #3A393D */
 html[data-theme="charcoal-orange"] :is(
   .border-\[\#EAE3D2\],
   .border-\[\#E0D5BE\],
@@ -1169,11 +1166,11 @@ html[data-theme="charcoal-orange"] :is(
   .divide-\[\#EAE3D2\],
   .divide-gray-100,
   .divide-gray-800
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
+):not(.admin-panel-root):not(.admin-panel-root *) {
   border-color: #3A393D !important;
 }
 
-html[data-theme="charcoal-orange"] .bg-\[\#EAE3D2\]:not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .bg-\[\#EAE3D2\]:not(.admin-panel-root):not(.admin-panel-root *) {
   background-color: #3A393D !important;
 }
 
@@ -1207,12 +1204,8 @@ html[data-theme="charcoal-orange"] .animated-logo-prefix:not(.admin-panel-root *
   color: transparent !important;
 }
 
-html[data-theme="charcoal-orange"] .animated-logo-suffix:not(.admin-panel-root *):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .animated-logo-suffix:not(.admin-panel-root *) {
   color: #FFFFFF !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-cream .animated-logo-suffix {
-  color: #1D1D1F !important;
 }
 
 html[data-theme="charcoal-orange"] .animated-logo-dot:not(.admin-panel-root *) {
@@ -1234,7 +1227,7 @@ html[data-theme="charcoal-orange"] .marquee-fade-right {
   background-image: linear-gradient(to left, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
 }
 
-/* Primary Text (#FFFFFF), Secondary Text (#C5C5C5), Muted Text (#A5A5A5) on dark views only */
+/* Primary Text (#FFFFFF), Secondary Text (#C5C5C5), Muted Text (#A5A5A5) */
 html[data-theme="charcoal-orange"] :is(
   .text-stone-900,
   .text-stone-800,
@@ -1242,7 +1235,7 @@ html[data-theme="charcoal-orange"] :is(
   .text-gray-800,
   .text-gray-100,
   .text-gray-200
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   color: #FFFFFF !important;
 }
 
@@ -1252,7 +1245,7 @@ html[data-theme="charcoal-orange"] :is(
   .text-gray-700,
   .text-gray-600,
   .text-gray-300
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   color: #C5C5C5 !important;
 }
 
@@ -1261,7 +1254,7 @@ html[data-theme="charcoal-orange"] :is(
   .text-stone-400,
   .text-gray-500,
   .text-gray-400
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *):not(.qr-preserve-white):not(.qr-preserve-white *) {
+):not(.admin-panel-root):not(.admin-panel-root *):not(.qr-preserve-white):not(.qr-preserve-white *) {
   color: #A5A5A5 !important;
 }
 
@@ -1396,7 +1389,7 @@ html[data-theme="charcoal-orange"] :is(
   color: #E05A26 !important;
 }
 
-/* Preserve Emerald / Amber / Blue Semantic Readability Badges on dark views */
+/* Preserve Emerald / Amber / Blue Semantic Readability Badges */
 html[data-theme="charcoal-orange"] :is(
   .bg-emerald-50,
   .bg-emerald-50\/70,
@@ -1404,245 +1397,57 @@ html[data-theme="charcoal-orange"] :is(
   .bg-emerald-100,
   .bg-emerald-100\/70,
   .bg-emerald-100\/80
-):not(.admin-panel-root):not(.admin-panel-root *):not(.user-panel-cream):not(.user-panel-cream *) {
+):not(.admin-panel-root):not(.admin-panel-root *) {
   background-color: rgba(16, 185, 129, 0.14) !important;
   border-color: rgba(16, 185, 129, 0.28) !important;
   color: #34d399 !important;
 }
 
-html[data-theme="charcoal-orange"] .text-emerald-700:not(.admin-panel-root *):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] .text-emerald-600:not(.admin-panel-root *):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .text-emerald-700:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .text-emerald-600:not(.admin-panel-root *) {
   color: #34d399 !important;
 }
 
-html[data-theme="charcoal-orange"] .bg-amber-50:not(.admin-panel-root *):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .bg-amber-50:not(.admin-panel-root *) {
   background-color: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
   color: #fbbf24 !important;
 }
 
-html[data-theme="charcoal-orange"] .bg-blue-50:not(.admin-panel-root *):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] .bg-purple-50:not(.admin-panel-root *):not(.user-panel-cream *) {
+html[data-theme="charcoal-orange"] .bg-blue-50:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .bg-purple-50:not(.admin-panel-root *) {
   background-color: rgba(59, 130, 246, 0.14) !important;
   border-color: rgba(59, 130, 246, 0.28) !important;
   color: #93c5fd !important;
 }
 
 /* Tables inside dark views & Public Service Modals */
-html[data-theme="charcoal-orange"] table:not(.admin-panel-root *):not(.user-panel-cream *) thead th {
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) thead th {
   background-color: #1D1D1F !important;
   color: #C5C5C5 !important;
   border-color: #3A393D !important;
 }
 
-html[data-theme="charcoal-orange"] table:not(.admin-panel-root *):not(.user-panel-cream *) tbody td {
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody td {
   border-color: #3A393D !important;
   color: #FFFFFF !important;
 }
 
-html[data-theme="charcoal-orange"] table:not(.admin-panel-root *):not(.user-panel-cream *) tbody tr:hover {
+html[data-theme="charcoal-orange"] table:not(.admin-panel-root *) tbody tr:hover {
   background-color: #363539 !important;
 }
 
-/* Mobile Floating Bottom Nav Pill on dark views */
+/* Mobile Floating Bottom Nav Pill */
 html[data-theme="charcoal-orange"] .user-panel-dark nav.fixed {
   background-color: rgba(47, 46, 49, 0.96) !important;
   border-color: #3A393D !important;
 }
 
-/* Floating AI Support Chat Panel on public dark pages */
-html[data-theme="charcoal-orange"] .fixed .bg-\[\#14171D\]:not(.admin-panel-root *):not(.user-panel-cream *),
-html[data-theme="charcoal-orange"] .fixed .bg-\[\#15181E\]:not(.admin-panel-root *):not(.user-panel-cream *) {
+/* Floating AI Support Chat Panel */
+html[data-theme="charcoal-orange"] .fixed .bg-\[\#14171D\]:not(.admin-panel-root *),
+html[data-theme="charcoal-orange"] .fixed .bg-\[\#15181E\]:not(.admin-panel-root *) {
   background-color: #2F2E31 !important;
   border-color: #3A393D !important;
-}
-
-/* ==========================================================================
-   User Panel Clean Charcoal-Light Mode (NO warm Cream/Beige, NO Dark Mode)
-   Matches the new Charcoal & Orange theme in crisp Light Mode:
-   Page: #F3F3F5 | Cards/Header: #FFFFFF | Inputs/Wells: #F7F7F9 | Borders: #E2E2E6
-   Ink: #1D1D1F / #4B4B52 / #71717A | Accent: #C84918
-   ========================================================================== */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light {
-  background-color: #F3F3F5 !important;
-  color: #1D1D1F !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light ::selection {
-  background-color: #C84918 !important;
-  color: #FFFFFF !important;
-}
-
-/* Sticky Header, Cards, Dropdowns & Mobile Bottom Nav -> Pure Crisp White */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light header,
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light nav.fixed,
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .bg-\[\#FFFDF9\],
-  .bg-\[\#FFFDF9\]\/\[0\.98\],
-  .bg-\[\#FFFDF9\]\/98,
-  .bg-\[\#FFFDF9\]\/95,
-  .bg-\[\#FFFDF9\]\/90,
-  .bg-white
-):not(.qr-preserve-white):not(.from-\[\#FF3030\] *) {
-  background-color: #FFFFFF !important;
-}
-
-/* Mobile Sidebar Drawer -> White on mobile, Transparent on desktop */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside {
-  background-color: #FFFFFF !important;
-  color: #1D1D1F !important;
-}
-
-@media (min-width: 768px) {
-  html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside {
-    background-color: transparent !important;
-  }
-}
-
-/* Nested Wells, Stat Tiles, Inactive Category Chips -> Crisp Cool Light Grey #F7F7F9 / #EEEEF2 */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .bg-\[\#FAF7EE\],
-  .bg-gray-50,
-  .bg-gray-50\/80,
-  .bg-gray-50\/70,
-  .bg-gray-50\/60,
-  .bg-stone-50\/60
-) {
-  background-color: #F7F7F9 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .bg-\[\#F5F0E4\],
-  .bg-\[\#F5EFE0\],
-  .bg-\[\#EFE8DA\],
-  .bg-gray-100,
-  .bg-gray-100\/90,
-  .bg-gray-100\/80
-) {
-  background-color: #EEEEF2 !important;
-}
-
-/* Hover States inside Light User Panel */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .hover\:bg-\[\#FAF7EE\],
-  .hover\:bg-\[\#FAF7EE\]\/50,
-  .hover\:bg-\[\#F5F0E4\],
-  .hover\:bg-\[\#EFE8DA\],
-  .hover\:bg-gray-50,
-  .hover\:bg-gray-100
-):hover {
-  background-color: #EAEAEF !important;
-  color: #1D1D1F !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light .hover\:bg-red-50:hover {
-  background-color: rgba(200, 73, 24, 0.08) !important;
-  color: #C84918 !important;
-}
-
-/* Form Inputs, Selects & Textareas -> Crisp Cool Neutral Surface #F7F7F9 */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  select,
-  textarea
-) {
-  background-color: #F7F7F9 !important;
-  border-color: #D8D8DF !important;
-  color: #1D1D1F !important;
-  caret-color: #C84918 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(input, textarea)::placeholder {
-  color: #71717A !important;
-  opacity: 1 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(input, select, textarea):focus {
-  background-color: #FFFFFF !important;
-  border-color: #C84918 !important;
-  box-shadow: 0 0 0 2px rgba(200, 73, 24, 0.18) !important;
-}
-
-/* Replace Warm Cream/Beige Borders & Dividers with Neutral Cool Grey #E2E2E6 */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .border-\[\#EAE3D2\],
-  .border-\[\#E0D5BE\],
-  .border-\[\#D8CEB8\],
-  .border-\[\#D8CEB9\],
-  .border-stone-200,
-  .border-gray-200,
-  .border-gray-200\/80,
-  .divide-\[\#EAE3D2\],
-  .divide-\[\#F0EAE0\]
-) {
-  border-color: #E2E2E6 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light .bg-\[\#EAE3D2\] {
-  background-color: #E2E2E6 !important;
-}
-
-/* Replace Warm Stone Typography with Clean Charcoal Ink (#1D1D1F, #4B4B52, #71717A) */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .text-stone-900,
-  .text-stone-800,
-  .text-gray-900,
-  .text-gray-800
-):not(button.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *) {
-  color: #1D1D1F !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .text-stone-700,
-  .text-stone-600,
-  .text-gray-700,
-  .text-gray-600,
-  .hover\:text-stone-900:hover
-):not(button.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *) {
-  color: #4B4B52 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light main :is(
-  .text-stone-500,
-  .text-stone-400,
-  .text-gray-500,
-  .text-gray-400
-):not(.bg-gradient-to-r *):not(.bg-\[\#FF3030\] *):not(.from-\[\#FF3030\] *):not(pre *):not(.bg-\[\#111827\] *):not(.bg-\[\#0f151b\] *),
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light header :is(.text-stone-500, .text-stone-400, .text-gray-500, .text-gray-400),
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light aside :is(.text-stone-500, .text-stone-400, .text-gray-500, .text-gray-400):not(.from-\[\#FF3030\] *):not(.bg-\[\#FF3030\] *) {
-  color: #71717A !important;
-}
-
-/* Crisp Deep Orange text & soft chips inside Light User Panel */
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .text-\[\#FF3030\],
-  .text-red-600,
-  .text-red-500,
-  .text-red-700,
-  .text-rose-700,
-  .hover\:text-red-600:hover,
-  .hover\:text-\[\#FF3030\]:hover
-):not(button.bg-\[\#FF3030\] *):not(button.bg-red-600 *) {
-  color: #C84918 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light :is(
-  .bg-red-50,
-  .bg-red-50\/50,
-  .bg-red-50\/60,
-  .bg-red-100,
-  .bg-red-100\/80,
-  .bg-\[\#FF3030\]\/10,
-  .bg-\[\#FF3030\]\/15,
-  .bg-\[\#FF3030\]\/20
-) {
-  background-color: rgba(200, 73, 24, 0.1) !important;
-  border-color: rgba(200, 73, 24, 0.28) !important;
-  color: #C84918 !important;
-}
-
-html[data-theme="charcoal-orange"] .user-panel-charcoal-light header .text-emerald-400 {
-  color: #047857 !important;
 }
 
 /* Preserve Trustpilot Official Green */

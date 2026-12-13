@@ -287,17 +287,17 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   });
 
   // Theme State: YouthSMM Bold Red & Charcoal Dark (#101010, #1C1C1C, #FF3030)
-  // Note: When the new Charcoal & Orange theme is active, User Panel stays Light Mode only.
-  const isNewThemeLightOnly = normalizeWebsiteThemeId(publicSettings?.activeTheme) === 'charcoal-orange';
+  // When the new Charcoal & Orange theme is active, User Panel stays strictly in Dark Mode (no Light/Cream mode).
+  const isCharcoalOrangeTheme = normalizeWebsiteThemeId(publicSettings?.activeTheme) === 'charcoal-orange';
   const [userDarkModePref, setUserDarkModePref] = useState<boolean>(() => {
     const saved = localStorage.getItem('user_theme_mode');
     if (saved === 'cream' || saved === 'light') return false;
     return true; // Default to YouthSMM Bold Red & Dark Theme
   });
-  const isDarkMode = isNewThemeLightOnly ? false : userDarkModePref;
+  const isDarkMode = isCharcoalOrangeTheme ? true : userDarkModePref;
 
   const toggleTheme = () => {
-    if (isNewThemeLightOnly) return;
+    if (isCharcoalOrangeTheme) return;
     const next = !userDarkModePref;
     setUserDarkModePref(next);
     localStorage.setItem('user_theme_mode', next ? 'dark' : 'cream');
@@ -1602,7 +1602,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const currentTabObj = navItems.find(n => n.id === activeTab) || navItems[0];
 
   return (
-    <div className={`min-h-screen overflow-x-clip ${isDarkMode ? 'user-panel-dark bg-[#101010] text-gray-100' : isNewThemeLightOnly ? 'user-panel-cream user-panel-charcoal-light bg-[#F3F3F5] text-[#1D1D1F]' : 'user-panel-cream bg-[#FAF7EE] text-stone-900'} flex flex-col font-sans antialiased selection:bg-[#FF3030] selection:text-white transition-colors duration-200`}>
+    <div className={`min-h-screen overflow-x-clip ${isDarkMode ? 'user-panel-dark bg-[#101010] text-gray-100' : 'user-panel-cream bg-[#FAF7EE] text-stone-900'} flex flex-col font-sans antialiased selection:bg-[#FF3030] selection:text-white transition-colors duration-200`}>
       {/* ========================================================================= */}
       {/* 1. TOP HEADER BAR */}
       {/* ========================================================================= */}
@@ -1709,8 +1709,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             )}
           </div>
 
-          {/* Dark Mode / Cream Mode Switcher Button (hidden when new Light-only User Panel theme is active) */}
-          {!isNewThemeLightOnly && (
+          {/* Dark Mode / Cream Mode Switcher Button (hidden when Charcoal & Orange dark-only theme is active) */}
+          {!isCharcoalOrangeTheme && (
             <button
               type="button"
               onClick={toggleTheme}
