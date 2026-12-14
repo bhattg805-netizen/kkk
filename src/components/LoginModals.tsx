@@ -66,6 +66,7 @@ interface LoginModalsProps {
   customTerms?: string;
   customPrivacy?: string;
   onSelectAuthMode: (mode: 'signin' | 'register') => void;
+  inlinePage?: boolean;
 }
 
 export const LoginModals: React.FC<LoginModalsProps> = ({
@@ -93,6 +94,7 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
   customTerms,
   customPrivacy,
   onSelectAuthMode,
+  inlinePage = false,
 }) => {
   const [selectedBlog, setSelectedBlog] = useState<any | null>(() => {
     if (!activeBlogSlug) return null;
@@ -174,12 +176,12 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
         'youthsmm-breadcrumb-ldjson'
       );
       updateStructuredData(generateArticleSchema(selectedBlog), 'youthsmm-article-ldjson');
-    } else {
+    } else if (!activeBlogSlug || !loadingBlogs) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.blog);
       updateStructuredData(generateBreadcrumbSchema('Blog', '/blog'), 'youthsmm-breadcrumb-ldjson');
       updateStructuredData(null, 'youthsmm-article-ldjson');
     }
-  }, [showBlogModal, selectedBlog]);
+  }, [showBlogModal, selectedBlog, activeBlogSlug, loadingBlogs]);
 
   const handleSelectArticle = (article: any) => {
     setSelectedBlog(article);
@@ -252,21 +254,45 @@ response = requests.post(url, json=payload)
 print(response.json())`,
   };
 
+  const wrapShell = (
+    onClose: () => void,
+    maxWidthClass: string,
+    extraClass: string,
+    children: React.ReactNode
+  ) => {
+    if (inlinePage) {
+      return (
+        <section className={`w-full ${maxWidthClass} mx-auto bg-white dark:bg-[#0e1424] border border-[#EAE3D2] dark:border-gray-800 rounded-3xl overflow-hidden shadow-xl relative text-left ${extraClass}`}>
+          {children}
+        </section>
+      );
+    }
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div
+          onClick={onClose}
+          className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
+        />
+        <div className={`w-full ${maxWidthClass} bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[88dvh] text-left animate-ui-modal-in ${extraClass}`}>
+          {children}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       {/* ========================================================================= */}
-      {/* BLOG MODAL */}
+      {/* BLOG MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showBlogModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => {
-              setShowBlogModal(false);
-              setSelectedBlog(null);
-            }}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-2xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[88dvh] text-left animate-ui-modal-in">
+      {showBlogModal && wrapShell(
+        () => {
+          setShowBlogModal(false);
+          setSelectedBlog(null);
+        },
+        inlinePage ? 'max-w-4xl flex flex-col' : 'max-w-2xl',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="px-5 sm:px-6 pt-3 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-gray-100 dark:border-gray-800 bg-stone-50/60 dark:bg-stone-900/30">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowBlogModal(false); handleBackToBlogList(); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -378,20 +404,17 @@ print(response.json())`,
                   </div>
                 )}
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* API DOCUMENTATION MODAL */}
+      {/* API DOCUMENTATION MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showApiModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowApiModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-3xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[88dvh] text-left animate-ui-modal-in">
+      {showApiModal && wrapShell(
+        () => setShowApiModal(false),
+        inlinePage ? 'max-w-4xl flex flex-col' : 'max-w-3xl',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="px-5 sm:px-6 pt-3 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-gray-100 dark:border-gray-800 bg-stone-50/60 dark:bg-stone-900/30">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowApiModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -517,20 +540,17 @@ print(response.json())`,
                   Sign In to Access Key
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* CHILD PANELS MODAL */}
+      {/* CHILD PANELS MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showChildPanelsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowChildPanelsModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 p-6 text-left space-y-5 animate-ui-modal-in">
+      {showChildPanelsModal && wrapShell(
+        () => setShowChildPanelsModal(false),
+        inlinePage ? 'max-w-3xl p-6 sm:p-8 space-y-5' : 'max-w-xl p-6 space-y-5',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowChildPanelsModal(false); }} className="hover:text-teal-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -604,20 +624,17 @@ print(response.json())`,
                   Close
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* AFFILIATES MODAL */}
+      {/* AFFILIATES MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showAffiliatesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowAffiliatesModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 p-6 text-left space-y-5 animate-ui-modal-in">
+      {showAffiliatesModal && wrapShell(
+        () => setShowAffiliatesModal(false),
+        inlinePage ? 'max-w-3xl p-6 sm:p-8 space-y-5' : 'max-w-xl p-6 space-y-5',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowAffiliatesModal(false); }} className="hover:text-emerald-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -689,20 +706,17 @@ print(response.json())`,
                   Close
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* TERMS OF SERVICE MODAL */}
+      {/* TERMS OF SERVICE MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowTermsModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-2xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[88dvh] text-left animate-ui-modal-in">
+      {showTermsModal && wrapShell(
+        () => setShowTermsModal(false),
+        inlinePage ? 'max-w-3xl flex flex-col' : 'max-w-2xl',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="px-5 sm:px-6 pt-3 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-gray-100 dark:border-gray-800 bg-stone-50/60 dark:bg-stone-900/30">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowTermsModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -772,20 +786,17 @@ print(response.json())`,
                   I Understand
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* PRIVACY POLICY MODAL */}
+      {/* PRIVACY POLICY MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showPrivacyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowPrivacyModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-2xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[88dvh] text-left animate-ui-modal-in">
+      {showPrivacyModal && wrapShell(
+        () => setShowPrivacyModal(false),
+        inlinePage ? 'max-w-3xl flex flex-col' : 'max-w-2xl',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="px-5 sm:px-6 pt-3 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-gray-100 dark:border-gray-800 bg-stone-50/60 dark:bg-stone-900/30">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowPrivacyModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -847,20 +858,17 @@ print(response.json())`,
                   Close
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* SUPPORT & TICKETS MODAL */}
+      {/* SUPPORT & TICKETS MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showSupportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowSupportModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-md bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 p-6 text-left space-y-4 animate-ui-modal-in">
+      {showSupportModal && wrapShell(
+        () => setShowSupportModal(false),
+        inlinePage ? 'max-w-2xl p-6 sm:p-8 space-y-4' : 'max-w-md p-6 space-y-4',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowSupportModal(false); }} className="hover:text-purple-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -924,20 +932,17 @@ print(response.json())`,
                   Sign In to Open Ticket
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* CONTACT US MODAL */}
+      {/* CONTACT US MODAL / PAGE */}
       {/* ========================================================================= */}
-      {showContactModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div
-            onClick={() => setShowContactModal(false)}
-            className="absolute inset-0 bg-black/75 sm:bg-black/70 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-md bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 p-6 text-left space-y-4 animate-ui-modal-in">
+      {showContactModal && wrapShell(
+        () => setShowContactModal(false),
+        inlinePage ? 'max-w-2xl p-6 sm:p-8 space-y-4' : 'max-w-md p-6 space-y-4',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowContactModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -1022,20 +1027,17 @@ print(response.json())`,
                   Close
                 </button>
               </div>
-          </div>
-        </div>
+        </>
       )}
 
       {/* ========================================================================= */}
-      {/* 8. ABOUT US MODAL (WHAT WE DO & PLATFORM CAPABILITIES) */}
+      {/* 8. ABOUT US MODAL / PAGE (WHAT WE DO & PLATFORM CAPABILITIES) */}
       {/* ========================================================================= */}
-      {showAboutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            onClick={() => setShowAboutModal(false)}
-            className="absolute inset-0 bg-black/75 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-          <div className="w-full max-w-2xl bg-white dark:bg-[#0e1424] border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-2xl relative z-10 flex flex-col max-h-[90dvh] text-left animate-ui-modal-in">
+      {showAboutModal && wrapShell(
+        () => setShowAboutModal(false),
+        inlinePage ? 'max-w-4xl flex flex-col' : 'max-w-2xl',
+        '',
+        <>
               {/* Breadcrumb Navigation */}
               <nav aria-label="Breadcrumb" className="px-5 sm:px-6 pt-3 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-gray-100 dark:border-gray-800 bg-stone-50/60 dark:bg-stone-900/30">
                 <a href="/" onClick={(e) => { e.preventDefault(); setShowAboutModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
@@ -1210,8 +1212,7 @@ print(response.json())`,
                   </button>
                 </div>
               </div>
-          </div>
-        </div>
+        </>
       )}
     </>
   );

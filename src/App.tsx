@@ -5,15 +5,13 @@ import { applyThemeVariables } from './lib/theme.ts';
 import { fetchPublicSettings, prefetchUserCatalog } from './lib/api.ts';
 import { updateSeoMetadata, PAGE_SEO_REGISTRY } from './utils/seo.ts';
 
-// Code-split every top-level view so unauthenticated visitors don't download dashboards and returning users don't download LoginPage
-const loadLoginPageChunk = () => import('./components/LoginPage.tsx');
+import { LoginPage } from './components/LoginPage.tsx';
+
+// Code-split authenticated dashboards and utility lookup so unauthenticated visitors never download heavy charts or admin tools
 const loadUserDashboardChunk = () => import('./components/UserDashboard.tsx');
 const loadAdminDashboardChunk = () => import('./components/AdminDashboard.tsx');
 const loadBharatPeChunk = () => import('./components/BharatPeApiLookup.tsx');
 
-const LoginPage = lazy(() =>
-  loadLoginPageChunk().then((m) => ({ default: m.LoginPage }))
-);
 const UserDashboard = lazy(() =>
   loadUserDashboardChunk().then((m) => ({ default: m.UserDashboard }))
 );
@@ -54,8 +52,6 @@ if (typeof window !== 'undefined') {
           loadUserDashboardChunk();
           prefetchUserCatalog(bootToken);
         }
-      } else {
-        loadLoginPageChunk();
       }
       fetchPublicSettings();
     }
@@ -67,7 +63,7 @@ if (typeof window !== 'undefined') {
       }
     }
   } catch {
-    loadLoginPageChunk();
+    // Public settings fallback stays safe
   }
 }
 
@@ -457,17 +453,7 @@ function AppContent() {
       );
     }
 
-    return (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-[#FAF7EE] flex flex-col items-center justify-center text-stone-700 space-y-3">
-            <RefreshCw className="w-8 h-8 text-red-600 animate-spin" />
-          </div>
-        }
-      >
-        <LoginPage onLogin={login} />
-      </Suspense>
-    );
+    return <LoginPage onLogin={login} />;
   };
 
   return (

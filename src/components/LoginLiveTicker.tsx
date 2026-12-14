@@ -198,11 +198,11 @@ export const LoginLiveTicker: React.FC<LoginLiveTickerProps> = ({
         </div>
       </div>
 
-      {/* Animated Order Item */}
+      {/* Animated Order Item (initial item renders at full opacity immediately; subsequent rotations animate) */}
       <div className="h-14 sm:h-12 relative overflow-hidden flex items-center">
         <div
           key={activeOrder.id}
-          className="w-full flex items-center justify-between gap-2 animate-ui-fade-up"
+          className={`w-full flex items-center justify-between gap-2 ${currentIndex > 0 ? 'animate-ui-fade-up' : ''}`}
         >
             <div className="flex items-center space-x-2.5 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center flex-shrink-0 font-bold">

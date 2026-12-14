@@ -3514,6 +3514,12 @@ function generateCoreSchemaNodes(siteUrl = CANONICAL_SITE_URL, includeSiteNav = 
         },
         {
           "@type": "WebPage",
+          name: "Child Panels",
+          description: PAGE_SEO_REGISTRY["child-panels"].description,
+          url: `${base}/child-panels`
+        },
+        {
+          "@type": "WebPage",
           name: "Login",
           description: PAGE_SEO_REGISTRY.login.description,
           url: `${base}/login`
@@ -3609,12 +3615,12 @@ var STATIC_PUBLIC_PAGES = [
   { path: "", changefreq: "daily", priority: "1.0" },
   { path: "/services", changefreq: "daily", priority: "0.9" },
   { path: "/blog", changefreq: "daily", priority: "0.9" },
-  { path: "/about", changefreq: "monthly", priority: "0.8" },
+  { path: "/about", changefreq: "weekly", priority: "0.8" },
+  { path: "/child-panels", changefreq: "weekly", priority: "0.8" },
+  { path: "/login", changefreq: "weekly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.8" },
   { path: "/api-docs", changefreq: "weekly", priority: "0.8" },
-  { path: "/login", changefreq: "monthly", priority: "0.8" },
   { path: "/faq", changefreq: "weekly", priority: "0.7" },
-  { path: "/child-panels", changefreq: "monthly", priority: "0.6" },
   { path: "/affiliates", changefreq: "monthly", priority: "0.6" },
   { path: "/terms", changefreq: "monthly", priority: "0.4" },
   { path: "/privacy", changefreq: "monthly", priority: "0.4" }
@@ -3775,6 +3781,18 @@ ${DISALLOW_BLOCK}
 
 User-agent: Googlebot
 Allow: /
+Allow: /services
+Allow: /api-docs
+Allow: /blog
+Allow: /blog/
+Allow: /about
+Allow: /contact
+Allow: /login
+Allow: /faq
+Allow: /child-panels
+Allow: /affiliates
+Allow: /terms
+Allow: /privacy
 ${DISALLOW_BLOCK}
 
 User-agent: Googlebot-Image
@@ -11919,7 +11937,7 @@ router.delete("/appointments/:id", requireAdmin, async (req, res) => {
 var api_default = router;
 
 // src/server/seoHtml.ts
-import { eq as eq5, and as and2, desc as desc4 } from "drizzle-orm";
+import { eq as eq5, and as and2, asc, desc as desc4, sql as sql3 } from "drizzle-orm";
 var PUBLIC_ROUTE_MAP = {
   "/": { key: "home" },
   "/services": { key: "services", breadcrumbName: "Services" },
@@ -12025,7 +12043,48 @@ async function getCachedPublishedBlogsForSsr() {
   }
   return cachedPublishedBlogs;
 }
-function buildSsrBodyHtml(normalizedPath, seoConfig, matchedArticle, blogListingItems) {
+var cachedPublicServicesSummary = {
+  totalCount: 0,
+  categoryNames: [],
+  items: []
+};
+var cachedPublicServicesAt = 0;
+async function getCachedPublicServicesForSsr() {
+  const now2 = Date.now();
+  if (now2 - cachedPublicServicesAt < 6e4 && cachedPublicServicesSummary.items.length > 0) {
+    return cachedPublicServicesSummary;
+  }
+  try {
+    const [countRows, catRows, itemRows] = await Promise.all([
+      db.select({ count: sql3`count(*)` }).from(services).where(eq5(services.status, "active")),
+      db.select({ name: categories.name }).from(categories).where(eq5(categories.status, "active")).orderBy(asc(categories.sortOrder), asc(categories.id)).limit(25),
+      db.select({
+        id: services.id,
+        name: services.name,
+        categoryName: categories.name,
+        pricePerThousand: services.pricePerThousand,
+        minAmount: services.minAmount,
+        maxAmount: services.maxAmount
+      }).from(services).leftJoin(categories, eq5(services.categoryId, categories.id)).where(eq5(services.status, "active")).orderBy(asc(services.sortOrder), asc(services.id)).limit(40)
+    ]);
+    cachedPublicServicesSummary = {
+      totalCount: Number(countRows[0]?.count || itemRows.length || 0),
+      categoryNames: catRows.map((c) => c.name).filter(Boolean),
+      items: itemRows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        categoryName: r.categoryName || "Social Media",
+        pricePerThousand: Number(r.pricePerThousand || 0),
+        minAmount: Number(r.minAmount || 10),
+        maxAmount: Number(r.maxAmount || 1e4)
+      }))
+    };
+    cachedPublicServicesAt = Date.now();
+  } catch {
+  }
+  return cachedPublicServicesSummary;
+}
+function buildSsrBodyHtml(normalizedPath, seoConfig, matchedArticle, blogListingItems, servicesSummary) {
   if (seoConfig.noIndex) {
     return "";
   }
@@ -12034,128 +12093,227 @@ function buildSsrBodyHtml(normalizedPath, seoConfig, matchedArticle, blogListing
     { href: "/services", label: "Services" },
     { href: "/blog", label: "Blog" },
     { href: "/about", label: "About Us" },
+    { href: "/child-panels", label: "Child Panels" },
     { href: "/contact", label: "Contact Us" },
     { href: "/api-docs", label: "API Documentation" },
     { href: "/login", label: "Login" },
     { href: "/faq", label: "FAQ" }
   ];
-  const headerHtml = `<header style="max-width:1100px;margin:0 auto;padding:16px 20px;border-bottom:1px solid #EAE3D2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#FFFDF9;color:#1c1917;">
-    <a href="/" style="font-weight:800;font-size:18px;color:#dc2626;text-decoration:none;">YouthSMM</a>
-    <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:14px;font-size:14px;">
-      ${navLinks.map((l) => `<a href="${l.href}" style="color:#44403c;text-decoration:none;font-weight:600;">${escapeHtmlText(l.label)}</a>`).join("")}
-    </nav>
+  const headerHtml = `<header style="max-width:1152px;margin:12px auto 0;padding:0 16px;">
+    <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+      <a href="/" style="font-weight:800;font-size:18px;color:#1c1917;text-decoration:none;letter-spacing:-0.02em;"><span style="color:#dc2626;">Youth</span>SMM</a>
+      <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600;">
+        ${navLinks.map((l) => `<a href="${l.href}" style="color:#44403c;text-decoration:none;padding:6px 10px;border-radius:10px;border:1px solid #EAE3D2;background:#FFFDF9;">${escapeHtmlText(l.label)}</a>`).join("")}
+      </nav>
+    </div>
   </header>`;
-  const footerHtml = `<footer style="max-width:1100px;margin:24px auto 0;padding:24px 20px;border-top:1px solid #EAE3D2;color:#57534e;font-size:13px;background:#FFFDF9;">
+  const footerHtml = `<footer style="max-width:1152px;margin:28px auto 0;padding:24px 20px;border-top:1px solid #EAE3D2;color:#57534e;font-size:13px;background:#FFFDF9;">
     <nav aria-label="Footer Navigation" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;">
-      <a href="/services">Services</a>
-      <a href="/blog">Blog</a>
-      <a href="/about">About Us</a>
-      <a href="/contact">Contact Us</a>
-      <a href="/api-docs">API Documentation</a>
-      <a href="/login">Login</a>
-      <a href="/faq">FAQ</a>
-      <a href="/child-panels">Child Panels</a>
-      <a href="/affiliates">Affiliates</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="/privacy">Privacy Policy</a>
+      <a href="/services" style="color:#44403c;text-decoration:none;">Services</a>
+      <a href="/blog" style="color:#44403c;text-decoration:none;">Blog</a>
+      <a href="/about" style="color:#44403c;text-decoration:none;">About Us</a>
+      <a href="/child-panels" style="color:#44403c;text-decoration:none;">Child Panels</a>
+      <a href="/contact" style="color:#44403c;text-decoration:none;">Contact Us</a>
+      <a href="/api-docs" style="color:#44403c;text-decoration:none;">API Documentation</a>
+      <a href="/login" style="color:#44403c;text-decoration:none;">Login</a>
+      <a href="/faq" style="color:#44403c;text-decoration:none;">FAQ</a>
+      <a href="/affiliates" style="color:#44403c;text-decoration:none;">Affiliates</a>
+      <a href="/terms" style="color:#44403c;text-decoration:none;">Terms of Service</a>
+      <a href="/privacy" style="color:#44403c;text-decoration:none;">Privacy Policy</a>
     </nav>
     <p>&copy; 2026 YouthSMM. All rights reserved.</p>
   </footer>`;
+  const ssrHeroStyles = `<style>
+    .ssr-hero-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+    @media(min-width:768px){.ssr-hero-grid{grid-template-columns:7fr 5fr;gap:40px}}
+    .ssr-hero-h1{font-size:clamp(1.65rem,4vw,3rem);font-weight:700;line-height:1.14;letter-spacing:-0.025em;color:#1c1917;margin:16px 0}
+    .ssr-card{background:#FFFDF9;border:1px solid #EAE3D2;border-radius:24px;padding:24px;box-shadow:0 16px 32px -12px rgba(120,113,108,0.18)}
+  </style>`;
   let mainContent = "";
   if (matchedArticle) {
-    const paragraphs = (matchedArticle.content || matchedArticle.excerpt || "").split(/\n+/).filter((p) => p.trim().length > 0).slice(0, 12).map((p) => `<p style="margin:0 0 12px;line-height:1.65;">${escapeHtmlText(p)}</p>`).join("");
-    mainContent = `<article>
-      <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtmlText(matchedArticle.title)}</span></nav>
-      <h1 style="font-size:28px;margin:12px 0;">${escapeHtmlText(matchedArticle.title)}</h1>
+    const paragraphs = (matchedArticle.content || matchedArticle.excerpt || "").split(/\n+/).filter((p) => p.trim().length > 0).slice(0, 16).map((p) => `<p style="margin:0 0 12px;line-height:1.65;">${escapeHtmlText(p)}</p>`).join("");
+    mainContent = `<article class="ssr-card">
+      <nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtmlText(matchedArticle.title)}</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:12px 0;color:#1c1917;">${escapeHtmlText(matchedArticle.title)}</h1>
       <p style="color:#57534e;font-size:14px;">By ${escapeHtmlText(matchedArticle.author || "YouthSMM Editorial Team")} &middot; ${escapeHtmlText(matchedArticle.category || "Creator Growth")}</p>
-      <div>${paragraphs}</div>
+      <div style="margin-top:16px;color:#44403c;">${paragraphs}</div>
+      <p style="margin-top:20px;"><a href="/blog">&larr; Back to all YouthSMM Blog guides</a> &middot; <a href="/services">Explore SMM Services</a></p>
     </article>`;
   } else if (normalizedPath === "/blog") {
     const articlesHtml = blogListingItems.map(
       (art) => `<article style="padding:14px 0;border-bottom:1px solid #EAE3D2;">
           <h2 style="font-size:18px;margin:0 0 6px;"><a href="/blog/${encodeHtmlUriComponent(art.slug)}" style="color:#1c1917;text-decoration:none;">${escapeHtmlText(art.title)}</a></h2>
-          <p style="margin:0;color:#57534e;">${escapeHtmlText(art.excerpt)}</p>
+          <p style="margin:0 0 8px;color:#57534e;">${escapeHtmlText(art.excerpt)}</p>
+          <a href="/blog/${encodeHtmlUriComponent(art.slug)}" style="color:#dc2626;font-weight:700;font-size:13px;">Read full guide &rarr;</a>
         </article>`
     ).join("");
-    mainContent = `<h1>Creator Growth Guides &amp; Algorithm Blog</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <section aria-label="Published Articles">${articlesHtml}</section>`;
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Blog</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Creator Growth Guides &amp; Algorithm Blog</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      <div aria-label="Published Articles" style="margin-top:12px;">${articlesHtml}</div></section>`;
   } else if (normalizedPath === "/services") {
-    mainContent = `<h1>Services &amp; Wholesale SMM Pricing Catalog</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
+    const catListHtml = servicesSummary.categoryNames.length ? `<p><strong>Active Categories:</strong> ${servicesSummary.categoryNames.map((c) => escapeHtmlText(c)).join(" &middot; ")}</p>` : "";
+    const tableRowsHtml = servicesSummary.items.map(
+      (s) => `<tr>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">#${s.id}</td>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${escapeHtmlText(s.categoryName)}</td>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${escapeHtmlText(s.name)}</td>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">$${s.pricePerThousand.toFixed(2)} / 1K</td>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${s.minAmount} - ${s.maxAmount}</td>
+        </tr>`
+    ).join("");
+    const servicesTableHtml = tableRowsHtml ? `<section aria-label="Active Services Catalog" style="margin-top:18px;overflow-x:auto;">
+          <h2>Live Wholesale SMM Services (${servicesSummary.totalCount > 0 ? servicesSummary.totalCount : servicesSummary.items.length} Active)</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+            <thead>
+              <tr style="background:#F5F0E4;">
+                <th style="padding:8px;">ID</th>
+                <th style="padding:8px;">Category</th>
+                <th style="padding:8px;">Service Name</th>
+                <th style="padding:8px;">Rate / 1K</th>
+                <th style="padding:8px;">Min / Max</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </section>` : "";
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Services</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Services &amp; Wholesale SMM Pricing Catalog</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      ${catListHtml}
       <h2>Supported Social Media Platforms</h2>
       <p>Automated Instagram followers and Reels views, YouTube watch-time and subscribers, Telegram channel members, Facebook page engagement, TikTok views, and Spotify growth campaigns.</p>
       <h2>Reseller Features</h2>
-      <p>Wholesale per-1K rates, instant automated order routing, minimum and maximum quantity transparency, refill-eligible packages, and API v2 compatibility.</p>`;
+      <p>Wholesale per-1K rates, instant automated order routing, minimum and maximum quantity transparency, refill-eligible packages, and API v2 compatibility. <a href="/login">Sign in to YouthSMM</a> or explore <a href="/child-panels">Reseller Child Panels</a>.</p>
+      ${servicesTableHtml}</section>`;
   } else if (normalizedPath === "/about") {
-    mainContent = `<h1>About YouthSMM \u2014 Creator Growth Engine Since 2022</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>About Us</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">About YouthSMM \u2014 Creator Growth Engine Since 2022</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>What is YouthSMM?</h2>
-      <p>YouthSMM is an automated Social Media Marketing (SMM) platform empowering creators, influencers, agencies, and resellers since 2022 with instant delivery, wholesale pricing, and password-free safety.</p>
+      <p>YouthSMM is India&apos;s leading automated Social Media Marketing (SMM) platform empowering content creators, influencers, digital marketers, small businesses, and agencies since 2022 to accelerate digital growth across all major networks.</p>
       <h2>Key Capabilities</h2>
-      <p>2,400+ active social growth services, instant UPI QR and crypto wallet deposits, turnkey Child Panels, and dedicated 24/7 customer support.</p>`;
+      <ul>
+        <li><strong>Instant Automated Delivery:</strong> Orders route automatically 24/7 through high-speed server APIs with zero manual delay.</li>
+        <li><strong>Wholesale &amp; Affordable Pricing:</strong> Direct-source wholesale rates designed for creators and resellers.</li>
+        <li><strong>100% Safe &amp; Password-Free:</strong> We never ask for social account passwords; all campaigns require only public links or usernames.</li>
+        <li><strong>2,500+ Active Services:</strong> Complete growth solutions across Instagram, YouTube, Facebook, Telegram, TikTok, Twitter/X, and Spotify.</li>
+        <li><strong>API &amp; Reseller Child Panels:</strong> Connect via REST API v2 or launch your own turnkey branded <a href="/child-panels">Child Panel</a>.</li>
+        <li><strong>24/7 Dedicated Support:</strong> Priority ticket helpdesk and direct Telegram support channel.</li>
+      </ul>
+      <h2>How To Get Started in 3 Easy Steps</h2>
+      <ol>
+        <li>Create your free YouthSMM account or <a href="/login">sign in</a>.</li>
+        <li>Add funds via instant UPI QR or cryptocurrency and pick from our <a href="/services">services catalog</a>.</li>
+        <li>Track live delivery and automated status updates right from your dashboard.</li>
+      </ol></section>`;
   } else if (normalizedPath === "/contact") {
-    mainContent = `<h1>Contact Us &amp; 24/7 Support Desk</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Contact Us</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Contact Us &amp; 24/7 Support Desk</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>Direct Support Channels</h2>
       <ul>
         <li>WhatsApp Support Desk: ${escapeHtmlText(SUPPORT_PHONE)}</li>
         <li>Telegram Channel: <a href="${escapeHtmlAttr(TELEGRAM_URL)}">@securesmmtursted</a></li>
         <li>Email: <a href="mailto:${escapeHtmlAttr(SUPPORT_EMAIL)}">${escapeHtmlText(SUPPORT_EMAIL)}</a></li>
-      </ul>`;
+      </ul></section>`;
   } else if (normalizedPath === "/api-docs") {
-    mainContent = `<h1>API v2 Documentation for Resellers &amp; Developers</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>API Documentation</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">API v2 Documentation for Resellers &amp; Developers</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>Available REST API Endpoints</h2>
-      <p>Connect your custom panel or automation script to /api/v2 for listing active services, placing automated orders (action=add), checking order progress (action=status), and verifying account balance (action=balance).</p>`;
+      <p>Connect your custom panel or automation script to /api/v2 for listing active services (action=services), placing automated orders (action=add), checking order progress (action=status), and verifying account balance (action=balance).</p></section>`;
   } else if (normalizedPath === "/login") {
-    mainContent = `<h1>Login &amp; Sign In to YouthSMM</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Access Your Reseller Workspace</h2>
-      <p>Sign in with your email and password or Google account to place new orders, fund your wallet via instant UPI QR or Binance Pay, track live delivery status, and generate your API key.</p>`;
+    mainContent = `<div class="ssr-hero-grid">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#F5EFE0;border:1px solid #E0D5BE;color:#dc2626;font-size:11px;font-weight:800;letter-spacing:0.06em;">RESELLER PORTAL ACCESS</div>
+        <h2 class="ssr-hero-h1">Welcome Back to <span style="color:#ef1b1b;">YouthSMM Portal</span></h2>
+        <p style="color:#57534e;font-size:15px;line-height:1.6;margin:0 0 18px;">${escapeHtmlText(seoConfig.description)}</p>
+        <ul style="padding-left:18px;color:#44403c;font-size:13px;line-height:1.7;">
+          <li>Real-time order tracking &amp; automated refills across 2,400+ services</li>
+          <li>Instant auto UPI QR, PhonePe, Google Pay &amp; USDT wallet top-up</li>
+          <li>Turnkey white-label <a href="/child-panels">Reseller Child Panels</a> &amp; <a href="/api-docs">REST API v2</a></li>
+        </ul>
+      </div>
+      <div class="ssr-card">
+        <h1 style="font-size:22px;font-weight:700;margin:0 0 6px;color:#1c1917;">Sign In to Your Account</h1>
+        <p style="margin:0 0 16px;color:#78716c;font-size:13px;">Sign in to manage your orders</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:11px 14px;border:1px solid #EAE3D2;border-radius:12px;background:#fff;color:#a8a29e;font-size:13px;">Username or Email</div>
+          <div style="padding:11px 14px;border:1px solid #EAE3D2;border-radius:12px;background:#fff;color:#a8a29e;font-size:13px;">Password</div>
+          <div style="padding:12px 16px;border-radius:14px;background:#dc2626;color:#fff;font-weight:700;font-size:14px;text-align:center;">Sign in</div>
+        </div>
+      </div>
+    </div>`;
   } else if (normalizedPath === "/faq") {
     const faqHtml = VISIBLE_FAQ_ITEMS.map(
       (f) => `<section style="margin-bottom:14px;"><h2>${escapeHtmlText(f.question)}</h2><p>${escapeHtmlText(f.answer)}</p></section>`
     ).join("");
-    mainContent = `<h1>Frequently Asked Questions &amp; Order Help</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      ${faqHtml}`;
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>FAQ</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Frequently Asked Questions &amp; Order Help</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      ${faqHtml}</section>`;
   } else if (normalizedPath === "/child-panels") {
-    mainContent = `<h1>White-Label Reseller Child Panels Setup</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Launch Your Own SMM Storefront</h2>
-      <p>Connect a custom domain to YouthSMM with automated service syncing, custom profit markups, and built-in UPI and crypto billing.</p>`;
-  } else if (normalizedPath === "/affiliates") {
-    mainContent = `<h1>Affiliate Partner Program \u2014 Lifetime Payouts</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Earn Lifetime Referral Commissions</h2>
-      <p>Share your unique YouthSMM referral link and earn 5% to 10% lifetime commissions on deposits from referred creators and agencies.</p>`;
-  } else if (normalizedPath === "/terms") {
-    mainContent = `<h1>Terms of Service &amp; Order Refund Policy</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Order &amp; Refill Guidelines</h2>
-      <p>Ensure target accounts remain public during active campaigns. Wallet credits and refill-eligible services operate under standard automated verification rules.</p>`;
-  } else if (normalizedPath === "/privacy") {
-    mainContent = `<h1>Privacy Policy &amp; User Data Protection</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Account &amp; Payment Security</h2>
-      <p>YouthSMM never requests social media passwords and stores encrypted authentication and wallet records with strict data protection standards.</p>`;
-  } else {
-    mainContent = `<h1>Grow Smarter With YouthSMM \u2014 Powerful Social Media Solutions</h1>
-      <p>${escapeHtmlText(seoConfig.description)}</p>
-      <h2>Explore YouthSMM Pages</h2>
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Child Panels</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">White-Label Reseller Child Panels Setup</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      <h2>Launch Your Own Branded SMM Panel</h2>
+      <p>Start a turnkey social media marketing storefront on your custom domain connected directly to YouthSMM infrastructure, with automated catalog syncing, flexible profit markups, and built-in payment gateways.</p>
+      <h2>Included Reseller Features</h2>
       <ul>
-        <li><a href="/services">Services &amp; Wholesale SMM Pricing</a></li>
-        <li><a href="/blog">Blog &amp; Creator Growth Guides</a></li>
-        <li><a href="/about">About Us \u2014 Creator Growth Engine Since 2022</a></li>
-        <li><a href="/contact">Contact Us &amp; 24/7 Support Desk</a></li>
-        <li><a href="/api-docs">API v2 Documentation</a></li>
-        <li><a href="/login">Login &amp; Reseller Portal Sign In</a></li>
-      </ul>`;
+        <li><strong>Custom Domain Setup:</strong> Point your domain nameservers with automated SSL security included.</li>
+        <li><strong>100% Automated Sync:</strong> Orders submitted by your customers route seamlessly to YouthSMM with instant webhook status updates.</li>
+        <li><strong>Custom Pricing &amp; Profits:</strong> Set your own wholesale or retail markup percentages per service and category.</li>
+        <li><strong>Payment Gateways Ready:</strong> Accept instant UPI QR, cards, and cryptocurrency payments from your clients.</li>
+      </ul>
+      <p>Ready to launch? <a href="/login">Sign in to order your Child Panel</a>, explore our <a href="/services">Services Catalog</a>, review <a href="/api-docs">API v2 Documentation</a>, or read our <a href="/blog/how-to-launch-a-profitable-reseller-panel-with-youthsmm-child-panels">Reseller Child Panel Guide</a>.</p></section>`;
+  } else if (normalizedPath === "/affiliates") {
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Affiliates</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Affiliate Partner Program \u2014 Lifetime Payouts</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      <h2>Earn Lifetime Referral Commissions</h2>
+      <p>Share your unique YouthSMM referral link and earn 5% to 10% lifetime commissions on deposits from referred creators and agencies.</p></section>`;
+  } else if (normalizedPath === "/terms") {
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Terms of Service</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Terms of Service &amp; Order Refund Policy</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      <h2>Order &amp; Refill Guidelines</h2>
+      <p>Ensure target accounts remain public during active campaigns. Wallet credits and refill-eligible services operate under standard automated verification rules.</p></section>`;
+  } else if (normalizedPath === "/privacy") {
+    mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Privacy Policy</span></nav>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Privacy Policy &amp; User Data Protection</h1>
+      <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
+      <h2>Account &amp; Payment Security</h2>
+      <p>YouthSMM never requests social media passwords and stores encrypted authentication and wallet records with strict data protection standards.</p></section>`;
+  } else {
+    mainContent = `<div class="ssr-hero-grid">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#F5EFE0;border:1px solid #E0D5BE;color:#dc2626;font-size:11px;font-weight:800;letter-spacing:0.06em;">MAIN SMM PROVIDER</div>
+        <h1 class="ssr-hero-h1">Grow Smarter With YouthSMM<br/><span style="color:#ef1b1b;">Powerful Social Media Solutions</span></h1>
+        <p style="color:#57534e;font-size:15px;line-height:1.6;max-width:560px;margin:0 0 22px;">${escapeHtmlText(seoConfig.description)}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a href="/register" style="padding:13px 24px;border-radius:16px;background:#dc2626;color:#fff;font-weight:700;font-size:14px;text-decoration:none;">Create Account</a>
+          <a href="/services" style="padding:13px 24px;border-radius:16px;background:#FFFDF9;border:1px solid #EAE3D2;color:#1c1917;font-weight:700;font-size:14px;text-decoration:none;">Browse all services &rarr;</a>
+        </div>
+      </div>
+      <div class="ssr-card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F5F0E4;border:1px solid #EAE3D2;padding:6px;border-radius:16px;margin-bottom:20px;font-size:13px;font-weight:700;text-align:center;">
+          <span style="background:#dc2626;color:#fff;padding:10px;border-radius:12px;">Sign in</span>
+          <span style="color:#57534e;padding:10px;">Register</span>
+        </div>
+        <h2 style="font-size:21px;font-weight:700;margin:0 0 4px;color:#1c1917;">Welcome back</h2>
+        <p style="margin:0 0 16px;color:#78716c;font-size:13px;">Sign in to manage your orders</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:11px 14px;border:1px solid #EAE3D2;border-radius:12px;background:#fff;color:#a8a29e;font-size:13px;">Your username</div>
+          <div style="padding:11px 14px;border:1px solid #EAE3D2;border-radius:12px;background:#fff;color:#a8a29e;font-size:13px;">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div>
+          <div style="padding:12px 16px;border-radius:14px;background:#dc2626;color:#fff;font-weight:700;font-size:14px;text-align:center;">Sign in</div>
+        </div>
+      </div>
+    </div>`;
   }
-  return `<div style="min-height:100vh;background:#FAF7EE;color:#1c1917;font-family:Inter,system-ui,sans-serif;">
+  return `${ssrHeroStyles}<div style="min-height:100vh;background:#FAF7EE;color:#1c1917;font-family:Inter,system-ui,-apple-system,sans-serif;">
     ${headerHtml}
-    <main style="max-width:1100px;margin:0 auto;padding:28px 20px;">${mainContent}</main>
+    <main style="max-width:1152px;margin:0 auto;padding:28px 20px;">${mainContent}</main>
     ${footerHtml}
   </div>`;
 }
@@ -12173,9 +12331,20 @@ async function renderSeoHtml(req, templateHtml) {
   const schemaGraph = [...generateCoreSchemaNodes(siteUrl, normalizedPath === "/")];
   let matchedArticle = null;
   let blogListingItems = [];
+  let servicesSummary = { totalCount: 0, categoryNames: [], items: [] };
   if (normalizedPath in PUBLIC_ROUTE_MAP) {
     const entry = PUBLIC_ROUTE_MAP[normalizedPath];
     seoConfig = PAGE_SEO_REGISTRY[entry.key] || PAGE_SEO_REGISTRY.home;
+    const webPageType = normalizedPath === "/services" ? "CollectionPage" : normalizedPath === "/blog" ? "Blog" : normalizedPath === "/about" ? "AboutPage" : normalizedPath === "/contact" ? "ContactPage" : "WebPage";
+    const pageUrl = buildCanonicalUrl(seoConfig.canonicalPath || normalizedPath, siteUrl);
+    schemaGraph.push({
+      "@type": webPageType,
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: seoConfig.title,
+      description: seoConfig.description,
+      isPartOf: { "@id": `${siteUrl}/#website` }
+    });
     if (entry.breadcrumbName) {
       const bc = generateBreadcrumbSchema(entry.breadcrumbName, normalizedPath, siteUrl);
       const { ["@context"]: _ctx, ...bcNode } = bc;
@@ -12197,6 +12366,9 @@ async function renderSeoHtml(req, templateHtml) {
           excerpt: a.excerpt
         }))
       ];
+    }
+    if (normalizedPath === "/services") {
+      servicesSummary = await getCachedPublicServicesForSsr();
     }
   } else if (normalizedPath.startsWith("/blog/")) {
     const slugParam = decodeURIComponent(rawPath.replace(/^\/blog\//i, "").replace(/\/+$/, ""));
@@ -12309,9 +12481,15 @@ async function renderSeoHtml(req, templateHtml) {
     html = html.replace("</head>", `  ${ldJsonBlock}
   </head>`);
   }
-  const ssrBodyHtml = buildSsrBodyHtml(normalizedPath, seoConfig, matchedArticle, blogListingItems);
-  if (ssrBodyHtml && /<div\s+id=["']root["']\s*><\/div>/i.test(html)) {
-    html = html.replace(/<div\s+id=["']root["']\s*><\/div>/i, `<div id="root">${ssrBodyHtml}</div>`);
+  const ssrBodyHtml = buildSsrBodyHtml(
+    normalizedPath,
+    seoConfig,
+    matchedArticle,
+    blogListingItems,
+    servicesSummary
+  );
+  if (ssrBodyHtml && /<div\s+id=["']root["']\s*>\s*<\/div>/i.test(html)) {
+    html = html.replace(/<div\s+id=["']root["']\s*>\s*<\/div>/i, `<div id="root">${ssrBodyHtml}</div>`);
   }
   return { statusCode, noIndex, html };
 }

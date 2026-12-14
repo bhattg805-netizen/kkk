@@ -9,12 +9,12 @@ const STATIC_PUBLIC_PAGES = [
   { path: '', changefreq: 'daily', priority: '1.0' },
   { path: '/services', changefreq: 'daily', priority: '0.9' },
   { path: '/blog', changefreq: 'daily', priority: '0.9' },
-  { path: '/about', changefreq: 'monthly', priority: '0.8' },
+  { path: '/about', changefreq: 'weekly', priority: '0.8' },
+  { path: '/child-panels', changefreq: 'weekly', priority: '0.8' },
+  { path: '/login', changefreq: 'weekly', priority: '0.8' },
   { path: '/contact', changefreq: 'monthly', priority: '0.8' },
   { path: '/api-docs', changefreq: 'weekly', priority: '0.8' },
-  { path: '/login', changefreq: 'monthly', priority: '0.8' },
   { path: '/faq', changefreq: 'weekly', priority: '0.7' },
-  { path: '/child-panels', changefreq: 'monthly', priority: '0.6' },
   { path: '/affiliates', changefreq: 'monthly', priority: '0.6' },
   { path: '/terms', changefreq: 'monthly', priority: '0.4' },
   { path: '/privacy', changefreq: 'monthly', priority: '0.4' },
@@ -235,6 +235,18 @@ ${DISALLOW_BLOCK}
 
 User-agent: Googlebot
 Allow: /
+Allow: /services
+Allow: /api-docs
+Allow: /blog
+Allow: /blog/
+Allow: /about
+Allow: /contact
+Allow: /login
+Allow: /faq
+Allow: /child-panels
+Allow: /affiliates
+Allow: /terms
+Allow: /privacy
 ${DISALLOW_BLOCK}
 
 User-agent: Googlebot-Image

@@ -20,7 +20,8 @@ import {
   Star,
   Send,
   HelpCircle,
-  FileText
+  FileText,
+  Layers
 } from 'lucide-react';
 import { Service } from '../types.ts';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -30,13 +31,13 @@ import { LoginFaqSection } from './LoginFaqSection.tsx';
 import { LoginFooter } from './LoginFooter.tsx';
 import { LoginLiveTicker } from './LoginLiveTicker.tsx';
 import { LoginStatsSection } from './LoginStatsSection.tsx';
-import { LoginPlatformMarquee } from './LoginPlatformMarquee.tsx';
-const loadLoginModalsChunk = () => import('./LoginModals.tsx');
-const LoginModals = lazy(() =>
-  loadLoginModalsChunk().then((m) => ({ default: m.LoginModals }))
-);
+import { LoginModals } from './LoginModals.tsx';
 import { updateSeoMetadata, updateStructuredData, generateBreadcrumbSchema, generateFaqSchema, PAGE_SEO_REGISTRY } from '../utils/seo.ts';
 import { parseLoginPageConfig } from '../lib/loginPageConfig.ts';
+
+const LoginPlatformMarquee = lazy(() =>
+  import('./LoginPlatformMarquee.tsx').then((m) => ({ default: m.LoginPlatformMarquee }))
+);
 
 function getInitialPublicRouteState() {
   const base = {
@@ -99,22 +100,6 @@ function getInitialPublicRouteState() {
   return base;
 }
 
-if (typeof window !== 'undefined') {
-  const initRoute = getInitialPublicRouteState();
-  if (
-    initRoute.about ||
-    initRoute.blog ||
-    initRoute.api ||
-    initRoute.childPanels ||
-    initRoute.affiliates ||
-    initRoute.terms ||
-    initRoute.privacy ||
-    initRoute.contact
-  ) {
-    loadLoginModalsChunk();
-  }
-}
-
 interface LoginPageProps {
   onLogin?: () => void;
 }
@@ -153,6 +138,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   });
 
   const [services, setServices] = useState<Service[]>([]);
+  const [servicesLoading, setServicesLoading] = useState(initialRoute.services);
   const [search, setSearch] = useState(initialRoute.q);
   const [filterCategory, setFilterCategory] = useState(initialRoute.category);
   const [visiblePublicServicesCount, setVisiblePublicServicesCount] = useState(50);
@@ -487,10 +473,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
   useEffect(() => {
     if (showServicesModal) {
+      setServicesLoading(true);
       fetch(getApiUrl('/api/services/public'))
         .then((res) => safeParseResponse(res))
         .then((data) => setServices(Array.isArray(data) ? data : []))
-        .catch((err) => console.error(err));
+        .catch((err) => console.error(err))
+        .finally(() => setServicesLoading(false));
     }
   }, [showServicesModal]);
 
@@ -655,7 +643,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             {websiteLogo ? (
-              <img src={websiteLogo} alt={websiteName || 'youthsmm'} className="h-7 sm:h-8 max-w-[130px] sm:max-w-[150px] object-contain" decoding="async" referrerPolicy="no-referrer" />
+              <img src={websiteLogo} alt={websiteName || 'youthsmm'} width={130} height={32} fetchPriority="high" className="h-7 sm:h-8 max-w-[130px] sm:max-w-[150px] object-contain" decoding="async" referrerPolicy="no-referrer" />
             ) : (
               <AnimatedLogo size="md" showText={true} badgeText={loginConfig.header.brandBadgeText || 'Since 2022'} />
             )}
@@ -869,11 +857,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                   closeAllPublicModals();
                   setShowBlogModal(true);
                   setShowMenuDrawer(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl hover:bg-[#F5F0E4] hover:text-red-600 text-stone-700 transition-all text-left cursor-pointer min-h-[44px]"
               >
                 <FileText className="w-4 h-4 text-rose-500" />
                 <span>Growth Blog & Insights</span>
+              </a>
+
+              <a
+                href="/child-panels"
+                onClick={(e) => {
+                  e.preventDefault();
+                  closeAllPublicModals();
+                  setShowChildPanelsModal(true);
+                  setShowMenuDrawer(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl hover:bg-[#F5F0E4] hover:text-red-600 text-stone-700 transition-all text-left cursor-pointer min-h-[44px]"
+              >
+                <Layers className="w-4 h-4 text-teal-500" />
+                <span>Reseller Child Panels</span>
               </a>
 
               <a
@@ -1001,7 +1005,216 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
           </section>
         ) : isAnyPublicModalOpen ? (
-          <div className="min-h-[60vh]" aria-hidden="true" />
+          showServicesModal ? (
+            <section aria-labelledby="services-catalog-modal-title" className="w-full max-w-5xl mx-auto bg-[#FFFDF9] border border-[#EAE3D2] rounded-3xl overflow-hidden shadow-xl text-left">
+              <nav aria-label="Breadcrumb" className="px-4 sm:px-6 pt-3 pb-2.5 flex items-center justify-between gap-2 text-[11px] text-stone-500 font-medium border-b border-[#EAE3D2] bg-[#FAF7EE]/70">
+                <div className="flex items-center space-x-1.5">
+                  <a href="/" onClick={(e) => { e.preventDefault(); setShowServicesModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
+                  <span aria-hidden="true">/</span>
+                  <span className="text-stone-800 font-bold">Services</span>
+                </div>
+                <a
+                  href="/"
+                  onClick={(e) => { e.preventDefault(); setShowServicesModal(false); }}
+                  className="text-xs font-bold text-red-600 hover:underline"
+                >
+                  &larr; Back to Home
+                </a>
+              </nav>
+
+              <div className="p-5 sm:p-7 border-b border-[#EAE3D2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <h1 id="services-catalog-modal-title" className="text-xl sm:text-2xl font-black text-stone-900 font-display tracking-tight">
+                    Services &amp; Wholesale SMM Pricing Catalog
+                  </h1>
+                  <p className="text-xs sm:text-sm text-stone-600 max-w-2xl leading-relaxed">
+                    Browse {services.length > 0 ? `${filteredServices.length} live` : 'automated'} social media growth services across Instagram, YouTube, Telegram, Facebook, TikTok, and Spotify with transparent min/max limits and per-1K wholesale rates.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href="/login"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      closeAllPublicModals();
+                      setAuthMode('signin');
+                      setIsLoginRoute(true);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-sm"
+                  >
+                    Sign In to Order
+                  </a>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 bg-[#FAF7EE] border-b border-[#EAE3D2] flex flex-col md:flex-row gap-3 items-center">
+                <div className="w-full md:flex-1 relative">
+                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-stone-400" />
+                  <input
+                    type="text"
+                    aria-label="Search active services"
+                    placeholder="Search active services (Instagram, YouTube, Telegram...)..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#EAE3D2] text-base sm:text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-red-500 transition-colors shadow-sm min-h-[44px]"
+                  />
+                </div>
+
+                <div className="flex gap-1.5 overflow-x-auto touch-scroll-x max-w-full pb-1 no-scrollbar self-start md:self-center">
+                  {categories.map((cat, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setFilterCategory(cat)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px] ${
+                        filterCategory === cat
+                          ? 'bg-red-600 text-white shadow-sm'
+                          : 'bg-white hover:bg-[#F5F0E4] text-stone-600 border border-[#EAE3D2]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-6 space-y-5">
+                {servicesLoading && services.length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <div className="w-7 h-7 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                    <p className="text-xs text-stone-500 font-medium">Loading live wholesale SMM services catalog...</p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Mobile Card List */}
+                    <div className="md:hidden space-y-2.5">
+                      {filteredServices.length > 0 ? (
+                        filteredServices.slice(0, visiblePublicServicesCount).map((srv) => (
+                          <div key={srv.id} className="content-auto p-3.5 rounded-2xl border border-[#EAE3D2] bg-white space-y-1.5 shadow-2xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-[11px] font-mono font-bold text-red-600">#{srv.id}</span>
+                              <span className="text-sm font-mono font-bold text-emerald-600 tabular-nums shrink-0">${srv.pricePerThousand.toFixed(2)} / 1K</span>
+                            </div>
+                            <div className="text-xs font-semibold text-stone-900 leading-snug break-words">{srv.name}</div>
+                            {srv.description && (
+                              <div className="text-[11px] text-stone-500 line-clamp-2">{srv.description}</div>
+                            )}
+                            <div className="text-[11px] text-stone-500 font-mono tabular-nums pt-0.5">
+                              Min {srv.minAmount} · Max {srv.maxAmount}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-center py-10 text-stone-500 font-mono text-xs">
+                          No matching services found for &ldquo;{search}&rdquo;.
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block rounded-2xl border border-[#EAE3D2] overflow-x-auto touch-scroll-x shadow-sm">
+                      <table className="w-full text-left border-collapse min-w-[500px]">
+                        <thead>
+                          <tr className="border-b border-[#EAE3D2] bg-[#FAF7EE] text-stone-600 text-xs font-bold uppercase tracking-wider">
+                            <th className="px-4 py-3">ID</th>
+                            <th className="px-4 py-3">Service Name</th>
+                            <th className="px-4 py-3 text-right">Price per 1k</th>
+                            <th className="px-4 py-3 text-center">Min / Max</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EAE3D2] text-xs">
+                          {filteredServices.length > 0 ? (
+                            filteredServices.slice(0, visiblePublicServicesCount).map((srv) => (
+                              <tr key={srv.id} className="content-auto hover:bg-[#FAF7EE]/60 transition-colors">
+                                <td className="px-4 py-3 text-stone-400 font-mono tabular-nums">#{srv.id}</td>
+                                <td className="px-4 py-3">
+                                  <div className="font-semibold text-stone-900">{srv.name}</div>
+                                  {srv.description && (
+                                    <div className="text-[10px] text-stone-500 mt-0.5">{srv.description}</div>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono font-bold text-emerald-600 tabular-nums">
+                                  ${srv.pricePerThousand.toFixed(2)}
+                                </td>
+                                <td className="px-4 py-3 text-center text-stone-500 font-mono tabular-nums">
+                                  {srv.minAmount} / {srv.maxAmount}
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={4} className="text-center py-10 text-stone-500 font-mono">
+                                No matching services found.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {filteredServices.length > visiblePublicServicesCount && (
+                      <div className="pt-2 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setVisiblePublicServicesCount((prev) => prev + 50)}
+                          className="w-full sm:w-auto px-5 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 text-xs font-bold cursor-pointer transition-colors"
+                        >
+                          Load More Services ({filteredServices.length - visiblePublicServicesCount} remaining)
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Semantic Platform & Reseller Highlights for Visitors & Crawlers */}
+                <div className="pt-4 border-t border-[#EAE3D2] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-stone-600">
+                  <div className="p-4 rounded-2xl bg-[#FAF7EE] border border-[#EAE3D2] space-y-1">
+                    <h2 className="font-bold text-stone-900 text-sm">Supported Social Media Platforms</h2>
+                    <p className="leading-relaxed">
+                      Instagram followers, Reels views &amp; story engagement, YouTube high-retention watch hours &amp; subscribers, Telegram channel members &amp; post views, TikTok, Facebook, and Spotify campaigns.
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#FAF7EE] border border-[#EAE3D2] space-y-1">
+                    <h2 className="font-bold text-stone-900 text-sm">Reseller API &amp; Child Panel Ready</h2>
+                    <p className="leading-relaxed">
+                      Every active service syncs cleanly with our <a href="/api-docs" onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowApiModal(true); }} className="text-red-600 font-semibold hover:underline">REST API v2</a> and white-label <a href="/child-panels" onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowChildPanelsModal(true); }} className="text-red-600 font-semibold hover:underline">Child Panels</a> with instant UPI QR deposits.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : (
+            <LoginModals
+              inlinePage={true}
+              showAboutModal={showAboutModal}
+              setShowAboutModal={setShowAboutModal}
+              showBlogModal={showBlogModal}
+              setShowBlogModal={(open) => {
+                setShowBlogModal(open);
+                if (!open) setActiveBlogSlug(null);
+              }}
+              activeBlogSlug={activeBlogSlug}
+              onSelectBlogSlug={setActiveBlogSlug}
+              showApiModal={showApiModal}
+              setShowApiModal={setShowApiModal}
+              showChildPanelsModal={showChildPanelsModal}
+              setShowChildPanelsModal={setShowChildPanelsModal}
+              showAffiliatesModal={showAffiliatesModal}
+              setShowAffiliatesModal={setShowAffiliatesModal}
+              showTermsModal={showTermsModal}
+              setShowTermsModal={setShowTermsModal}
+              showPrivacyModal={showPrivacyModal}
+              setShowPrivacyModal={setShowPrivacyModal}
+              showContactModal={showContactModal}
+              setShowContactModal={setShowContactModal}
+              showSupportModal={showSupportModal}
+              setShowSupportModal={setShowSupportModal}
+              websiteName={websiteName}
+              customTerms={publicSettings?.termsOfService}
+              customPrivacy={publicSettings?.privacyPolicy}
+              onSelectAuthMode={handleSelectAuthModeFromModal}
+            />
+          )
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-x-8 lg:gap-x-12 gap-y-6 md:gap-y-7 items-center">
           
@@ -1011,70 +1224,127 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <div
             className={`order-1 md:order-none md:col-span-6 lg:col-span-7 md:col-start-1 md:row-start-1 ${loginConfig.main.showLiveTicker ? 'md:self-end' : 'md:self-center'} flex flex-col space-y-5 sm:space-y-6 text-left`}
           >
-            {/* 2. Badge: MAIN SMM PROVIDER */}
-            {loginConfig.main.showHeroBadge && (
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#F5EFE0] border border-[#E0D5BE] text-red-600 shadow-xs self-start">
-                <span className="w-2 h-2 rounded-full bg-[#ef1b1b] animate-pulse" />
-                <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider font-mono">
-                  {loginConfig.main.heroBadgeText || 'MAIN SMM PROVIDER'}
-                </span>
-              </div>
-            )}
+            {isLoginRoute ? (
+              <>
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#F5EFE0] border border-[#E0D5BE] text-red-600 shadow-xs self-start">
+                  <LogIn className="w-3.5 h-3.5 text-[#ef1b1b]" />
+                  <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider font-mono">
+                    RESELLER PORTAL ACCESS
+                  </span>
+                </div>
 
-            {/* 3. Heading (single semantic H1 on Homepage; steps down when dedicated /faq or /login subpage owns H1) */}
-            {(isFaqRoute || isLoginRoute) ? (
-              <p className="text-2xl sm:text-4xl lg:text-5xl font-black text-stone-900 tracking-tight leading-[1.18] sm:leading-[1.12] font-display break-words">
-                {loginConfig.main.heroHeadlineLine1}
-                <br />
-                <span className="text-[#ef1b1b]">{loginConfig.main.heroHeadlineLine2}</span>
-              </p>
+                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-stone-900 tracking-tight leading-[1.16] font-display break-words">
+                  Welcome Back to{' '}
+                  <span className="text-[#ef1b1b]">{websiteName || 'YouthSMM'} Portal</span>
+                </h2>
+
+                <p className="text-xs sm:text-base text-stone-600 leading-relaxed font-normal max-w-xl">
+                  Sign in to manage active Instagram, YouTube, Telegram, and Spotify orders, fund your wallet via instant UPI QR or Binance Pay, generate REST API keys, and track live campaign progress 24/7.
+                </p>
+
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-stone-700 font-medium max-w-xl">
+                  <li className="flex items-center space-x-2 p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EAE3D2]">
+                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Real-time order tracking &amp; refills</span>
+                  </li>
+                  <li className="flex items-center space-x-2 p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EAE3D2]">
+                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Auto UPI QR &amp; crypto wallet top-up</span>
+                  </li>
+                </ul>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs font-bold">
+                  <a
+                    href="/services"
+                    onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowServicesModal(true); }}
+                    className="px-4 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 transition-all"
+                  >
+                    Browse Services
+                  </a>
+                  <a
+                    href="/child-panels"
+                    onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowChildPanelsModal(true); }}
+                    className="px-4 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 transition-all"
+                  >
+                    Child Panels
+                  </a>
+                  <a
+                    href="/blog"
+                    onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowBlogModal(true); }}
+                    className="px-4 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 transition-all"
+                  >
+                    Growth Blog
+                  </a>
+                </div>
+              </>
             ) : (
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-stone-900 tracking-tight leading-[1.18] sm:leading-[1.12] font-display break-words">
-                {loginConfig.main.heroHeadlineLine1}
-                <br />
-                <span className="text-[#ef1b1b]">{loginConfig.main.heroHeadlineLine2}</span>
-              </h1>
+              <>
+                {/* 2. Badge: MAIN SMM PROVIDER */}
+                {loginConfig.main.showHeroBadge && (
+                  <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#F5EFE0] border border-[#E0D5BE] text-red-600 shadow-xs self-start">
+                    <span className="w-2 h-2 rounded-full bg-[#ef1b1b] animate-pulse" />
+                    <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider font-mono">
+                      {loginConfig.main.heroBadgeText || 'MAIN SMM PROVIDER'}
+                    </span>
+                  </div>
+                )}
+
+                {/* 3. Heading (single semantic H1 on Homepage; steps down when dedicated /faq subpage owns H1) */}
+                {isFaqRoute ? (
+                  <p className="text-2xl sm:text-4xl lg:text-5xl font-bold text-stone-900 tracking-tight leading-[1.18] sm:leading-[1.12] font-display break-words">
+                    {loginConfig.main.heroHeadlineLine1}
+                    <br />
+                    <span className="text-[#ef1b1b]">{loginConfig.main.heroHeadlineLine2}</span>
+                  </p>
+                ) : (
+                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-stone-900 tracking-tight leading-[1.18] sm:leading-[1.12] font-display break-words">
+                    {loginConfig.main.heroHeadlineLine1}
+                    <br />
+                    <span className="text-[#ef1b1b]">{loginConfig.main.heroHeadlineLine2}</span>
+                  </h1>
+                )}
+
+                {/* 4. Description */}
+                <p className="text-xs sm:text-base text-stone-600 leading-relaxed font-normal max-w-xl">
+                  {loginConfig.main.heroDescription}
+                </p>
+
+                {/* 5 & 6. Two Buttons */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                  {/* Red Button: Create Account */}
+                  <button
+                    type="button"
+                    id="hero-create-account-btn"
+                    onClick={() => {
+                      setAuthMode('register');
+                      setLocalError(null);
+                      clearAuthError();
+                      document.getElementById('auth-form-card')?.scrollIntoView({ behavior: 'smooth' });
+                      setTimeout(() => {
+                        const el = document.getElementById('register-name-input') as HTMLInputElement | null;
+                        el?.focus();
+                      }, 200);
+                    }}
+                    className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-sm shadow-lg shadow-red-500/25 transition-all cursor-pointer flex items-center justify-center space-x-2 active:scale-[0.99]"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>{loginConfig.main.primaryCtaText || 'Create Account'}</span>
+                  </button>
+
+                  {/* Cream Link: Browse all services */}
+                  {loginConfig.main.showSecondaryCta && (
+                    <a
+                      href="/services"
+                      onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowServicesModal(true); }}
+                      className="px-6 py-3.5 rounded-2xl bg-[#FFFDF9] hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 font-bold text-sm shadow-xs transition-all cursor-pointer flex items-center justify-center space-x-2 hover:border-[#D8CEB9] active:scale-[0.99]"
+                    >
+                      <span>{loginConfig.main.secondaryCtaText || 'Browse all services'}</span>
+                      <ArrowRight className="w-4 h-4 text-stone-500" />
+                    </a>
+                  )}
+                </div>
+              </>
             )}
-
-            {/* 4. Description */}
-            <p className="text-xs sm:text-base text-stone-600 leading-relaxed font-normal max-w-xl">
-              {loginConfig.main.heroDescription}
-            </p>
-
-            {/* 5 & 6. Two Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              {/* Red Button: Create Account */}
-              <button
-                type="button"
-                id="hero-create-account-btn"
-                onClick={() => {
-                  setAuthMode('register');
-                  setLocalError(null);
-                  clearAuthError();
-                  document.getElementById('auth-form-card')?.scrollIntoView({ behavior: 'smooth' });
-                  setTimeout(() => {
-                    const el = document.getElementById('register-name-input') as HTMLInputElement | null;
-                    el?.focus();
-                  }, 200);
-                }}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-sm shadow-lg shadow-red-500/25 transition-all cursor-pointer flex items-center justify-center space-x-2 active:scale-[0.99]"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>{loginConfig.main.primaryCtaText || 'Create Account'}</span>
-              </button>
-
-              {/* Cream Link: Browse all services */}
-              {loginConfig.main.showSecondaryCta && (
-                <a
-                  href="/services"
-                  onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowServicesModal(true); }}
-                  className="px-6 py-3.5 rounded-2xl bg-[#FFFDF9] hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 font-bold text-sm shadow-xs transition-all cursor-pointer flex items-center justify-center space-x-2 hover:border-[#D8CEB9] active:scale-[0.99]"
-                >
-                  <span>{loginConfig.main.secondaryCtaText || 'Browse all services'}</span>
-                  <ArrowRight className="w-4 h-4 text-stone-500" />
-                </a>
-              )}
-            </div>
           </div>
 
           {/* 7. Live-order/service ticker (Mobile order: 3 below login box, Desktop: Bottom-Left) */}
@@ -1497,8 +1767,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
           {/* 2. AUTO-MOVING SOCIAL PLATFORMS MARQUEE */}
           {loginConfig.main.showPlatformMarquee && (
-            <div className="content-auto">
-              <LoginPlatformMarquee />
+            <div className="content-auto min-h-[68px] sm:min-h-[88px]">
+              <Suspense fallback={<div className="w-full py-3 sm:py-6 min-h-[68px] sm:min-h-[88px]" aria-hidden="true" />}>
+                <LoginPlatformMarquee />
+              </Suspense>
             </div>
           )}
 
@@ -1523,16 +1795,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           websiteLogo={websiteLogo}
           telegramUrl={loginConfig.header.telegramUrl}
           footerConfig={loginConfig.footer}
-          onOpenCategory={handleOpenServicesCategory}
-          onOpenAboutUs={() => { closeAllPublicModals(); setShowAboutModal(true); }}
-          onOpenBlog={() => { closeAllPublicModals(); setShowBlogModal(true); }}
-          onOpenApi={() => { closeAllPublicModals(); setShowApiModal(true); }}
-          onOpenChildPanels={() => { closeAllPublicModals(); setShowChildPanelsModal(true); }}
-          onOpenAffiliates={() => { closeAllPublicModals(); setShowAffiliatesModal(true); }}
-          onOpenTerms={() => { closeAllPublicModals(); setShowTermsModal(true); }}
-          onOpenPrivacy={() => { closeAllPublicModals(); setShowPrivacyModal(true); }}
-          onOpenSupport={() => { closeAllPublicModals(); setShowContactModal(true); }}
-          onOpenContact={() => { closeAllPublicModals(); setShowContactModal(true); }}
+          onOpenCategory={(cat) => { handleOpenServicesCategory(cat); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenAboutUs={() => { closeAllPublicModals(); setShowAboutModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenBlog={() => { closeAllPublicModals(); setShowBlogModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenApi={() => { closeAllPublicModals(); setShowApiModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenChildPanels={() => { closeAllPublicModals(); setShowChildPanelsModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenAffiliates={() => { closeAllPublicModals(); setShowAffiliatesModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenTerms={() => { closeAllPublicModals(); setShowTermsModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenPrivacy={() => { closeAllPublicModals(); setShowPrivacyModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenSupport={() => { closeAllPublicModals(); setShowContactModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          onOpenContact={() => { closeAllPublicModals(); setShowContactModal(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
           onScrollToFaq={handleScrollToFaq}
           onOpenLogin={() => {
             closeAllPublicModals();
@@ -1541,68 +1813,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
-      )}
-
-      {/* Information & Policy Modals */}
-      {(showAboutModal ||
-        showBlogModal ||
-        showApiModal ||
-        showChildPanelsModal ||
-        showAffiliatesModal ||
-        showTermsModal ||
-        showPrivacyModal ||
-        showContactModal ||
-        showSupportModal) && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
-              <div className="w-full max-w-lg bg-[#FFFDF9] border border-[#EAE3D2] rounded-3xl p-6 text-center shadow-2xl space-y-2">
-                <h1 className="text-lg font-bold text-stone-900">
-                  {showBlogModal
-                    ? 'Creator Growth Guides & Blog'
-                    : showAboutModal
-                    ? 'About YouthSMM'
-                    : showContactModal || showSupportModal
-                    ? 'Contact Us & 24/7 Support'
-                    : showApiModal
-                    ? 'API v2 Documentation'
-                    : 'YouthSMM'}
-                </h1>
-                <p className="text-xs text-stone-500">Loading section...</p>
-              </div>
-            </div>
-          }
-        >
-          <LoginModals
-            showAboutModal={showAboutModal}
-            setShowAboutModal={setShowAboutModal}
-            showBlogModal={showBlogModal}
-            setShowBlogModal={(open) => {
-              setShowBlogModal(open);
-              if (!open) setActiveBlogSlug(null);
-            }}
-            activeBlogSlug={activeBlogSlug}
-            onSelectBlogSlug={setActiveBlogSlug}
-            showApiModal={showApiModal}
-            setShowApiModal={setShowApiModal}
-            showChildPanelsModal={showChildPanelsModal}
-            setShowChildPanelsModal={setShowChildPanelsModal}
-            showAffiliatesModal={showAffiliatesModal}
-            setShowAffiliatesModal={setShowAffiliatesModal}
-            showTermsModal={showTermsModal}
-            setShowTermsModal={setShowTermsModal}
-            showPrivacyModal={showPrivacyModal}
-            setShowPrivacyModal={setShowPrivacyModal}
-            showContactModal={showContactModal}
-            setShowContactModal={setShowContactModal}
-            showSupportModal={showSupportModal}
-            setShowSupportModal={setShowSupportModal}
-            websiteName={websiteName}
-            customTerms={publicSettings?.termsOfService}
-            customPrivacy={publicSettings?.privacyPolicy}
-            onSelectAuthMode={handleSelectAuthModeFromModal}
-          />
-        </Suspense>
       )}
 
       {/* Forgot Password Modal */}
@@ -1679,166 +1889,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </div>
       )}
 
-      {/* Interactive Services Inspection Modal */}
-      {showServicesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            onClick={() => setShowServicesModal(false)}
-            className="absolute inset-0 bg-black/60 sm:bg-black/50 sm:backdrop-blur-sm animate-ui-fade-in"
-          />
-
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="services-catalog-modal-title"
-            className="w-full max-w-4xl bg-[#FFFDF9] border border-[#EAE3D2] rounded-3xl overflow-hidden shadow-2xl relative flex flex-col max-h-[88dvh] z-10 text-left animate-ui-modal-in"
-          >
-              <nav aria-label="Breadcrumb" className="px-4 sm:px-6 pt-2.5 pb-2 flex items-center space-x-1.5 text-[11px] text-stone-500 font-medium border-b border-[#EAE3D2] bg-[#FAF7EE]/70">
-                <a href="/" onClick={(e) => { e.preventDefault(); setShowServicesModal(false); }} className="hover:text-red-600 transition-colors cursor-pointer font-semibold">Home</a>
-                <span aria-hidden="true">/</span>
-                <span className="text-stone-800 font-bold">Services</span>
-              </nav>
-              <div className="p-4 sm:p-6 border-b border-[#EAE3D2] flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h1 id="services-catalog-modal-title" className="text-base sm:text-lg font-bold text-stone-900 font-display">Services Catalog</h1>
-                  <h2 className="sr-only">Browse Active Social Media Marketing Services</h2>
-                  <p className="text-xs text-stone-500">Inspect active social media marketing services ({filteredServices.length} total).</p>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close services catalog modal"
-                  onClick={() => setShowServicesModal(false)}
-                  className="p-1.5 rounded-xl hover:bg-[#F5F0E4] text-stone-400 hover:text-stone-700 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-3.5 sm:p-4 bg-[#FAF7EE] border-b border-[#EAE3D2] flex flex-col md:flex-row gap-3 items-center">
-                <div className="w-full md:flex-1 relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-stone-400" />
-                  <input
-                    type="text"
-                    aria-label="Search active services"
-                    placeholder="Search active services..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#EAE3D2] text-base sm:text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-red-500 transition-colors shadow-sm min-h-[44px]"
-                  />
-                </div>
-
-                <div className="flex gap-1.5 overflow-x-auto touch-scroll-x max-w-full pb-1 no-scrollbar self-start md:self-center">
-                  {categories.map((cat, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setFilterCategory(cat)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px] ${
-                        filterCategory === cat
-                          ? 'bg-red-600 text-white shadow-sm'
-                          : 'bg-white hover:bg-[#F5F0E4] text-stone-600 border border-[#EAE3D2]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
-                {/* Mobile Card List for Catalog Modal */}
-                <div className="md:hidden space-y-2.5">
-                  {filteredServices.length > 0 ? (
-                    filteredServices.slice(0, visiblePublicServicesCount).map((srv) => (
-                      <div key={srv.id} className="content-auto p-3.5 rounded-2xl border border-[#EAE3D2] bg-white space-y-1.5 shadow-2xs">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11px] font-mono font-bold text-red-600">#{srv.id}</span>
-                          <span className="text-sm font-mono font-bold text-emerald-600 tabular-nums shrink-0">${srv.pricePerThousand.toFixed(2)} / 1K</span>
-                        </div>
-                        <div className="text-xs font-semibold text-stone-900 leading-snug break-words">{srv.name}</div>
-                        {srv.description && (
-                          <div className="text-[11px] text-stone-500 line-clamp-2">{srv.description}</div>
-                        )}
-                        <div className="text-[11px] text-stone-500 font-mono tabular-nums pt-0.5">
-                          Min {srv.minAmount} · Max {srv.maxAmount}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-12 text-stone-400 font-mono text-xs">
-                      No matching services found.
-                    </div>
-                  )}
-                </div>
-
-                {/* Desktop Table */}
-                <div className="hidden md:block rounded-2xl border border-[#EAE3D2] overflow-x-auto touch-scroll-x shadow-sm">
-                  <table className="w-full text-left border-collapse min-w-[500px]">
-                    <thead>
-                      <tr className="border-b border-[#EAE3D2] bg-[#FAF7EE] text-stone-600 text-xs font-bold uppercase tracking-wider">
-                        <th className="px-4 py-3">ID</th>
-                        <th className="px-4 py-3">Service Name</th>
-                        <th className="px-4 py-3 text-right">Price per 1k</th>
-                        <th className="px-4 py-3 text-center">Min / Max</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EAE3D2] text-xs">
-                      {filteredServices.length > 0 ? (
-                        filteredServices.slice(0, visiblePublicServicesCount).map((srv) => (
-                          <tr key={srv.id} className="content-auto hover:bg-[#FAF7EE]/60 transition-colors">
-                            <td className="px-4 py-3 text-stone-400 font-mono tabular-nums">#{srv.id}</td>
-                            <td className="px-4 py-3">
-                              <div className="font-semibold text-stone-900">{srv.name}</div>
-                              {srv.description && (
-                                <div className="text-[10px] text-stone-500 mt-0.5">{srv.description}</div>
-                              )}
-                            </td>
-                            <td className="px-4 py-3 text-right font-mono font-bold text-emerald-600 tabular-nums">
-                              ${srv.pricePerThousand.toFixed(2)}
-                            </td>
-                            <td className="px-4 py-3 text-center text-stone-500 font-mono tabular-nums">
-                              {srv.minAmount} / {srv.maxAmount}
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td colSpan={4} className="text-center py-12 text-stone-400 font-mono">
-                            No matching services found.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {filteredServices.length > visiblePublicServicesCount && (
-                  <div className="pt-4 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setVisiblePublicServicesCount((prev) => prev + 50)}
-                      className="w-full sm:w-auto px-5 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-[#F5F0E4] border border-[#EAE3D2] text-stone-800 text-xs font-bold cursor-pointer transition-colors"
-                    >
-                      Load More Services ({filteredServices.length - visiblePublicServicesCount} remaining)
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 sm:p-4 border-t border-[#EAE3D2] bg-[#FAF7EE] flex justify-between items-center text-xs gap-2">
-                <div className="text-stone-500 flex items-center space-x-1">
-                  <Users className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                  <span className="truncate">Public Services Explorer</span>
-                </div>
-                <button
-                  onClick={() => setShowServicesModal(false)}
-                  className="px-4 py-2 min-h-[40px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-all cursor-pointer shadow-sm shrink-0"
-                >
-                  Close Catalog
-                </button>
-              </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -25,9 +25,8 @@ html, body {
 
 body {
   font-family: var(--font-sans);
-  background-color: #101010;
-  color: var(--theme-text, #FFFFFF);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: #FAF7EE;
+  color: #1c1917;
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;

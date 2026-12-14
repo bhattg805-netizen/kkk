@@ -8,6 +8,7 @@ Allow: /blog
 Allow: /blog/
 Allow: /about
 Allow: /contact
+Allow: /login
 Allow: /faq
 Allow: /child-panels
 Allow: /affiliates
@@ -40,13 +41,24 @@ Disallow: /bharatpe_API
 Disallow: /bharatpe-api
 Disallow: /api/
 Disallow: /auth/
-Disallow: /login
 Disallow: /register
 Disallow: /signin
 Disallow: /signup
 
 User-agent: Googlebot
 Allow: /
+Allow: /services
+Allow: /api-docs
+Allow: /blog
+Allow: /blog/
+Allow: /about
+Allow: /contact
+Allow: /login
+Allow: /faq
+Allow: /child-panels
+Allow: /affiliates
+Allow: /terms
+Allow: /privacy
 # Disallow private admin, dashboard, auth, API and sensitive account pages
 Disallow: /admin
 Disallow: /admin/
@@ -68,7 +80,6 @@ Disallow: /bharatpe_API
 Disallow: /bharatpe-api
 Disallow: /api/
 Disallow: /auth/
-Disallow: /login
 Disallow: /register
 Disallow: /signin
 Disallow: /signup

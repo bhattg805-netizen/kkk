@@ -426,6 +426,12 @@ export function generateCoreSchemaNodes(siteUrl = CANONICAL_SITE_URL, includeSit
         },
         {
           '@type': 'WebPage',
+          name: 'Child Panels',
+          description: PAGE_SEO_REGISTRY['child-panels'].description,
+          url: `${base}/child-panels`,
+        },
+        {
+          '@type': 'WebPage',
           name: 'Login',
           description: PAGE_SEO_REGISTRY.login.description,
           url: `${base}/login`,
@@ -576,9 +582,13 @@ export function updateSeoMetadata(config: Partial<SeoConfig> = {}): void {
   // 1. Title
   document.title = title;
 
-  // Helper setters
+  // Helper setters (cleanly deduplicate any duplicate head tags)
   const setMetaName = (name: string, val: string) => {
-    let el = document.querySelector(`meta[name='${name}']`) as HTMLMetaElement | null;
+    const matches = Array.from(document.querySelectorAll(`meta[name='${name}']`)) as HTMLMetaElement[];
+    let el = matches[0] || null;
+    if (matches.length > 1) {
+      matches.slice(1).forEach((dup) => dup.remove());
+    }
     if (!el) {
       el = document.createElement('meta');
       el.name = name;
@@ -588,7 +598,11 @@ export function updateSeoMetadata(config: Partial<SeoConfig> = {}): void {
   };
 
   const setMetaProperty = (prop: string, val: string) => {
-    let el = document.querySelector(`meta[property='${prop}']`) as HTMLMetaElement | null;
+    const matches = Array.from(document.querySelectorAll(`meta[property='${prop}']`)) as HTMLMetaElement[];
+    let el = matches[0] || null;
+    if (matches.length > 1) {
+      matches.slice(1).forEach((dup) => dup.remove());
+    }
     if (!el) {
       el = document.createElement('meta');
       el.setAttribute('property', prop);
@@ -611,8 +625,12 @@ export function updateSeoMetadata(config: Partial<SeoConfig> = {}): void {
   setMetaName('googlebot', robotsValue);
   setMetaName('bingbot', robotsValue);
 
-  // 4. Canonical Link
-  let canonicalLink = document.querySelector("link[rel='canonical']") as HTMLLinkElement | null;
+  // 4. Canonical Link (ensure single unique canonical tag)
+  const canonicalMatches = Array.from(document.querySelectorAll("link[rel='canonical']")) as HTMLLinkElement[];
+  let canonicalLink = canonicalMatches[0] || null;
+  if (canonicalMatches.length > 1) {
+    canonicalMatches.slice(1).forEach((dup) => dup.remove());
+  }
   if (!canonicalLink) {
     canonicalLink = document.createElement('link');
     canonicalLink.rel = 'canonical';
