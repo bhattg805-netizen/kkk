@@ -978,7 +978,7 @@ body {
 /* ==========================================================================
    GLOBAL WEBSITE THEME: DARK CHARCOAL & ORANGE (charcoal-orange)
    Palette:
-     - Main Page Background:    #242426
+     - Main Page Background:    #242424
      - Card / Box Background:   #2F2E31
      - Input / Deep Surface:    #1D1D1F
      - Primary Accent / Button: #C84918 (Hover: #A83A10)
@@ -990,7 +990,7 @@ body {
    ========================================================================== */
 html[data-theme="charcoal-orange"],
 html[data-theme="charcoal-orange"] body {
-  background-color: #242426 !important;
+  background-color: #242424 !important;
   color: #F1F1F3 !important;
 }
 
@@ -1011,7 +1011,7 @@ html[data-theme="charcoal-orange"] .bg-\[\#FAF7EE\]:not(.admin-panel-root):not(.
 html[data-theme="charcoal-orange"] .bg-\[\#101010\]:not(.admin-panel-root):not(.admin-panel-root *),
 html[data-theme="charcoal-orange"] .user-panel-dark,
 html[data-theme="charcoal-orange"] .user-panel-dark aside {
-  background-color: #242426 !important;
+  background-color: #242424 !important;
   color: #F1F1F3 !important;
 }
 
@@ -1222,11 +1222,11 @@ html[data-theme="charcoal-orange"] .animated-logo-badge:not(.admin-panel-root *)
 }
 
 html[data-theme="charcoal-orange"] .marquee-fade-left {
-  background-image: linear-gradient(to right, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
+  background-image: linear-gradient(to right, #242424, rgba(36, 36, 36, 0.8), transparent) !important;
 }
 
 html[data-theme="charcoal-orange"] .marquee-fade-right {
-  background-image: linear-gradient(to left, #242426, rgba(36, 36, 38, 0.8), transparent) !important;
+  background-image: linear-gradient(to left, #242424, rgba(36, 36, 36, 0.8), transparent) !important;
 }
 
 /* Soft, readable Light-White Primary (#F1F1F3), Secondary (#D4D4D8) & Bright Muted Grey (#B8B8C0) */
@@ -1472,7 +1472,7 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
    Admin Panel Optional Charcoal & Orange Theme Mode (.admin-panel-charcoal)
    ========================================================================== */
 .admin-panel-charcoal {
-  background-color: #242426 !important;
+  background-color: #242424 !important;
   color: #F1F1F3 !important;
 }
 

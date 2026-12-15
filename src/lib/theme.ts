@@ -29,9 +29,9 @@ export const WEBSITE_THEME_OPTIONS: WebsiteThemeOption[] = [
   {
     id: 'charcoal-orange',
     name: 'Dark Charcoal & Orange',
-    subtitle: 'Dark charcoal surfaces (#242426 / #2F2E31), deep black inputs (#1D1D1F) & deep burnt orange (#C84918) accents.',
+    subtitle: 'Dark charcoal surfaces (#242424 / #2F2E31), deep black inputs (#1D1D1F) & deep burnt orange (#C84918) accents.',
     swatches: {
-      bg: '#242426',
+      bg: '#242424',
       card: '#2F2E31',
       input: '#1D1D1F',
       accent: '#C84918',
@@ -55,7 +55,7 @@ export const themeDefinitions: Record<string, Record<string, string>> = {
     '--theme-glow-color': 'rgba(255, 48, 48, 0.15)',
   },
   'charcoal-orange': {
-    '--theme-bg': '#242426',
+    '--theme-bg': '#242424',
     '--theme-card-bg': '#2F2E31',
     '--theme-input-bg': '#1D1D1F',
     '--theme-primary': '#C84918',
@@ -121,6 +121,6 @@ export function applyThemeVariables(themeId: string) {
 
   const themeColorMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
   if (themeColorMeta) {
-    themeColorMeta.content = normalizedId === 'charcoal-orange' ? '#242426' : '#FF3030';
+    themeColorMeta.content = normalizedId === 'charcoal-orange' ? '#242424' : '#FF3030';
   }
 }

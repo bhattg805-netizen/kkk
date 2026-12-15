@@ -2989,7 +2989,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
       adminTheme === 'espresso'
         ? 'admin-panel-espresso bg-[#161311] text-[#f5f0eb]'
         : adminTheme === 'charcoal'
-        ? 'admin-panel-charcoal bg-[#242426] text-white'
+        ? 'admin-panel-charcoal bg-[#242424] text-white'
         : adminTheme === 'light'
         ? 'admin-panel-light bg-[#ece9e9] text-gray-800'
         : 'admin-panel-dark bg-[#0D0F12] text-gray-100'
@@ -3213,7 +3213,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onGoToUse
                     : 'bg-white/5 text-gray-300 hover:bg-white/10'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-[#C84918] border border-[#242426] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[#C84918] border border-[#242424] shrink-0" />
                 <span>Charcoal</span>
               </button>
             </div>
