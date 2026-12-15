@@ -29,11 +29,11 @@ export const WEBSITE_THEME_OPTIONS: WebsiteThemeOption[] = [
   {
     id: 'charcoal-orange',
     name: 'Dark Charcoal & Orange',
-    subtitle: 'Dark charcoal surfaces (#242424 / #2F2E31), deep black inputs (#1D1D1F) & deep burnt orange (#C84918) accents.',
+    subtitle: 'Dark charcoal surfaces (#242424 / #2F2E31), dark black inputs (#222222) & deep burnt orange (#C84918) accents.',
     swatches: {
       bg: '#242424',
       card: '#2F2E31',
-      input: '#1D1D1F',
+      input: '#222222',
       accent: '#C84918',
       text: '#F1F1F3',
       border: '#3A393D',
@@ -57,7 +57,7 @@ export const themeDefinitions: Record<string, Record<string, string>> = {
   'charcoal-orange': {
     '--theme-bg': '#242424',
     '--theme-card-bg': '#2F2E31',
-    '--theme-input-bg': '#1D1D1F',
+    '--theme-input-bg': '#222222',
     '--theme-primary': '#C84918',
     '--theme-accent': '#E05A26',
     '--theme-text': '#F1F1F3',

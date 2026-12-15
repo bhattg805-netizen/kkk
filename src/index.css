@@ -980,7 +980,8 @@ body {
    Palette:
      - Main Page Background:    #242424
      - Card / Box Background:   #2F2E31
-     - Input / Deep Surface:    #1D1D1F
+     - Input Fields:            #222222
+     - Secondary Deep Surface:  #1D1D1F
      - Primary Accent / Button: #C84918 (Hover: #A83A10)
      - Primary Text:            #FFFFFF
      - Secondary Text:          #C5C5C5
@@ -1105,13 +1106,13 @@ html[data-theme="charcoal-orange"] :is(
   color: #F1F1F3 !important;
 }
 
-/* Form Inputs, Textareas, Selects, Checkboxes -> Deep Black #1D1D1F */
+/* Form Inputs, Textareas, Selects, Checkboxes -> Dark Black #222222 */
 html[data-theme="charcoal-orange"] :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select,
   textarea
 ):not(.admin-panel-root):not(.admin-panel-root *) {
-  background-color: #1D1D1F !important;
+  background-color: #222222 !important;
   border-color: #3A393D !important;
   color: #F1F1F3 !important;
   caret-color: #E05A26 !important;
@@ -1130,13 +1131,13 @@ html[data-theme="charcoal-orange"] :is(input, select, textarea):not(.admin-panel
 
 html[data-theme="charcoal-orange"] select option:not(.admin-panel-root *),
 html[data-theme="charcoal-orange"] select optgroup:not(.admin-panel-root *) {
-  background-color: #1D1D1F !important;
+  background-color: #222222 !important;
   color: #FFFFFF !important;
 }
 
 html[data-theme="charcoal-orange"] input[type="checkbox"]:not(.admin-panel-root):not(.admin-panel-root *) {
   accent-color: #C84918;
-  background-color: #1D1D1F !important;
+  background-color: #222222 !important;
   border-color: #3A393D !important;
 }
 
@@ -1523,7 +1524,7 @@ html[data-theme="charcoal-orange"] .text-\[\#00b67a\] {
 .admin-panel-charcoal input,
 .admin-panel-charcoal select,
 .admin-panel-charcoal textarea {
-  background-color: #1D1D1F !important;
+  background-color: #222222 !important;
   border-color: #3A393D !important;
   color: #F1F1F3 !important;
 }
