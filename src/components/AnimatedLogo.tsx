@@ -9,7 +9,7 @@ interface AnimatedLogoProps {
   badgeText?: string;
 }
 
-const DEFAULT_BRAND_BANNER_LOGO = '/assets/aistudio/image_14074474.png';
+const DEFAULT_BRAND_BANNER_LOGO = '/assets/aistudio/image_438537c2.png';
 
 export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
   className = '',
@@ -87,8 +87,10 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
   return (
     <div className={`inline-flex items-center select-none group ${className}`}>
       <div
-        className={`${bannerHeightClasses[size]} rounded-xl overflow-hidden border ${
-          isDefaultBanner ? 'animated-logo-banner' : `bg-[#080808] ${borderTone}`
+        className={`${bannerHeightClasses[size]} ${
+          isDefaultBanner
+            ? 'animated-logo-banner'
+            : `rounded-xl overflow-hidden border bg-[#080808] ${borderTone}`
         } flex items-center justify-center transition-all duration-200 group-hover:scale-[1.02] active:scale-[0.98]`}
       >
         <img
