@@ -169,6 +169,15 @@ async function startServer() {
         res.status(404).end('Not Found');
         return;
       }
+      const rawUrl = req.originalUrl || req.url || '/';
+      const [p, queryPart] = rawUrl.split('?');
+      const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
+      const cleanPath = p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p;
+      if (rawHost === 'youthsmm.com' || (cleanPath !== p && (rawHost === 'www.youthsmm.com' || rawHost === 'youthsmm.com'))) {
+        const qs = queryPart ? `?${queryPart}` : '';
+        res.redirect(301, `https://www.youthsmm.com${cleanPath}${qs}`);
+        return;
+      }
       const { statusCode, noIndex, html } = await renderSeoHtml(req, distTemplate);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');

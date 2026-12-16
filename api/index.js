@@ -3419,7 +3419,8 @@ function buildCanonicalUrl(path2 = "/", siteUrl = CANONICAL_SITE_URL) {
   return cleanPath === "/" ? `${base}/` : `${base}${cleanPath}`;
 }
 function getBlogArticleSeo(article, _siteUrl = CANONICAL_SITE_URL) {
-  const cleanTitle = article.seoTitle || `${article.title.slice(0, 48)} | YouthSMM Blog`;
+  const trimmedTitle = article.title.length > 55 ? article.title.slice(0, 55).replace(/\s+\S*$/, "").replace(/[:\-–—,(]+$/, "").trim() : article.title.trim();
+  const cleanTitle = article.seoTitle || `${trimmedTitle} | YouthSMM Blog`;
   const cleanDesc = (article.excerpt || article.title).replace(/\s+/g, " ").trim().slice(0, 158);
   return {
     title: cleanTitle,
@@ -12100,8 +12101,8 @@ function buildSsrBodyHtml(normalizedPath, seoConfig, matchedArticle, blogListing
     { href: "/faq", label: "FAQ" }
   ];
   const headerHtml = `<header style="max-width:1152px;margin:12px auto 0;padding:0 16px;">
-    <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-      <a href="/" style="font-weight:800;font-size:18px;color:#1c1917;text-decoration:none;letter-spacing:-0.02em;"><span style="color:#dc2626;">Youth</span>SMM</a>
+    <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+      <a href="/" aria-label="YouthSMM Homepage" class="animated-logo-banner" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px;overflow:hidden;border-width:1px;border-style:solid;"><img class="animated-logo-banner-img" src="/assets/aistudio/image_14074474.png" alt="YouthSMM \u2014 SMM Panel" width="132" height="44" style="height:40px;width:auto;display:block;object-fit:contain;" /></a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600;">
         ${navLinks.map((l) => `<a href="${l.href}" style="color:#44403c;text-decoration:none;padding:6px 10px;border-radius:10px;border:1px solid #EAE3D2;background:#FFFDF9;">${escapeHtmlText(l.label)}</a>`).join("")}
       </nav>
@@ -12517,11 +12518,18 @@ app.get("/api/health", (req, res) => {
 });
 app.use("/api", api_default);
 app.get("*", async (req, res, next) => {
-  const p = (req.originalUrl || req.path || "/").split("?")[0];
+  const rawUrl = req.originalUrl || req.url || "/";
+  const [p, queryPart] = rawUrl.split("?");
   const accept = String(req.headers.accept || "");
   const wantsHtml = !accept || accept.includes("text/html") || accept.includes("*/*");
   if (p === "/api" || p.startsWith("/api/") || p === "/sitemap.xml" || p === "/robots.txt" || /\.[a-zA-Z0-9]{1,8}$/.test(p) || !wantsHtml) {
     return next();
+  }
+  const rawHost = String(req.headers["x-forwarded-host"] || req.get("host") || "").split(",")[0].trim().toLowerCase();
+  const cleanPath = p.length > 1 && p.endsWith("/") ? p.replace(/\/+$/, "") : p;
+  if (rawHost === "youthsmm.com" || cleanPath !== p && (rawHost === "www.youthsmm.com" || rawHost === "youthsmm.com")) {
+    const qs = queryPart ? `?${queryPart}` : "";
+    return res.redirect(301, `https://www.youthsmm.com${cleanPath}${qs}`);
   }
   const candidatePaths = [
     path.join(process.cwd(), "dist", "index.html"),

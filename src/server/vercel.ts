@@ -41,7 +41,8 @@ app.use('/api', apiRouter);
 
 // Browser HTML page navigation SSR SEO injector (preserves API JSON endpoints)
 app.get('*', async (req, res, next) => {
-  const p = (req.originalUrl || req.path || '/').split('?')[0];
+  const rawUrl = req.originalUrl || req.url || '/';
+  const [p, queryPart] = rawUrl.split('?');
   const accept = String(req.headers.accept || '');
   const wantsHtml = !accept || accept.includes('text/html') || accept.includes('*/*');
   if (
@@ -53,6 +54,14 @@ app.get('*', async (req, res, next) => {
     !wantsHtml
   ) {
     return next();
+  }
+
+  // Canonicalize apex domain (youthsmm.com -> www.youthsmm.com) and strip trailing slashes on subpages
+  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  const cleanPath = p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p;
+  if (rawHost === 'youthsmm.com' || (cleanPath !== p && (rawHost === 'www.youthsmm.com' || rawHost === 'youthsmm.com'))) {
+    const qs = queryPart ? `?${queryPart}` : '';
+    return res.redirect(301, `https://www.youthsmm.com${cleanPath}${qs}`);
   }
 
   const candidatePaths = [

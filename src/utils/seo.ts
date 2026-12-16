@@ -323,7 +323,11 @@ export function getBlogArticleSeo(
   },
   _siteUrl = CANONICAL_SITE_URL
 ): SeoConfig {
-  const cleanTitle = article.seoTitle || `${article.title.slice(0, 48)} | YouthSMM Blog`;
+  const trimmedTitle =
+    article.title.length > 55
+      ? article.title.slice(0, 55).replace(/\s+\S*$/, '').replace(/[:\-–—,(]+$/, '').trim()
+      : article.title.trim();
+  const cleanTitle = article.seoTitle || `${trimmedTitle} | YouthSMM Blog`;
   const cleanDesc = (article.excerpt || article.title).replace(/\s+/g, ' ').trim().slice(0, 158);
   return {
     title: cleanTitle,

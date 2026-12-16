@@ -268,8 +268,8 @@ function buildSsrBodyHtml(
   ];
 
   const headerHtml = `<header style="max-width:1152px;margin:12px auto 0;padding:0 16px;">
-    <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-      <a href="/" style="font-weight:800;font-size:18px;color:#1c1917;text-decoration:none;letter-spacing:-0.02em;"><span style="color:#dc2626;">Youth</span>SMM</a>
+    <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+      <a href="/" aria-label="YouthSMM Homepage" class="animated-logo-banner" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px;overflow:hidden;border-width:1px;border-style:solid;"><img class="animated-logo-banner-img" src="/assets/aistudio/image_14074474.png" alt="YouthSMM — SMM Panel" width="132" height="44" style="height:40px;width:auto;display:block;object-fit:contain;" /></a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600;">
         ${navLinks.map((l) => `<a href="${l.href}" style="color:#44403c;text-decoration:none;padding:6px 10px;border-radius:10px;border:1px solid #EAE3D2;background:#FFFDF9;">${escapeHtmlText(l.label)}</a>`).join('')}
       </nav>
