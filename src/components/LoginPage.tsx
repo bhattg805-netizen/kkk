@@ -643,9 +643,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             {websiteLogo ? (
-              <img src={websiteLogo} alt={websiteName || 'youthsmm'} width={130} height={32} fetchPriority="high" className="h-7 sm:h-8 max-w-[130px] sm:max-w-[150px] object-contain" decoding="async" referrerPolicy="no-referrer" />
+              <img src={websiteLogo} alt={websiteName || 'youthsmm'} width={168} height={48} fetchPriority="high" className="h-10 sm:h-12 max-w-[160px] sm:max-w-[190px] object-contain" decoding="async" referrerPolicy="no-referrer" />
             ) : (
-              <AnimatedLogo size="md" showText={true} badgeText={loginConfig.header.brandBadgeText || 'Since 2022'} />
+              <AnimatedLogo size="lg" showText={true} badgeText={loginConfig.header.brandBadgeText || 'Since 2022'} />
             )}
           </a>
 
