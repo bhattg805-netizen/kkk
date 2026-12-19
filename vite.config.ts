@@ -11,8 +11,13 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    optimizeDeps: {
+      esbuildOptions: {
+        target: 'es2022',
+      },
+    },
     build: {
-      target: 'es2020',
+      target: 'es2022',
       minify: 'esbuild',
       cssMinify: true,
       cssCodeSplit: true,
