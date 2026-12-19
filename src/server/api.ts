@@ -2505,11 +2505,21 @@ export const cronState = {
 };
 
 let cronTimer: NodeJS.Timeout | null = null;
+let cronStartupTimer: NodeJS.Timeout | null = null;
 
-export function startOrderSyncCron() {
+export function stopOrderSyncCron() {
+  if (cronStartupTimer) {
+    clearTimeout(cronStartupTimer);
+    cronStartupTimer = null;
+  }
   if (cronTimer) {
     clearInterval(cronTimer);
+    cronTimer = null;
   }
+}
+
+export function startOrderSyncCron() {
+  stopOrderSyncCron();
 
   const runSync = async () => {
     if (!cronState.isActive) return;
@@ -2550,15 +2560,22 @@ export function startOrderSyncCron() {
   };
 
   cronTimer = setInterval(runSync, cronState.intervalMs);
-  
-  // Also run once immediately after 3 seconds of server startup
-  setTimeout(() => {
+  cronTimer.unref?.();
+
+  // Also run once shortly after server startup
+  cronStartupTimer = setTimeout(() => {
     runSync().catch(err => console.error('[CRON] Initial background sync error:', err));
-  }, 3000);
+  }, 5000);
+  cronStartupTimer.unref?.();
 }
 
-// Start cron immediately on server startup
-startOrderSyncCron();
+// Start cron only on long-lived servers (skip in serverless/Vercel functions)
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+if (!isServerlessRuntime) {
+  startOrderSyncCron();
+}
 
 // ==========================================
 // PUBLIC ENDPOINTS

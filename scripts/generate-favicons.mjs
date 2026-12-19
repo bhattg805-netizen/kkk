@@ -44,10 +44,15 @@ async function generate() {
   const png48 = path.join(publicDir, 'favicon-48x48.png');
 
   try {
-    execSync(`convert "${png16}" "${png32}" "${png48}" "${icoPath}"`);
+    execSync(`convert "${png16}" "${png32}" "${png48}" "${icoPath}"`, { stdio: 'ignore' });
     console.log('✓ Generated multi-resolution favicon.ico via ImageMagick (16x16, 32x32, 48x48)');
-  } catch (err) {
-    console.warn('ImageMagick convert failed, writing custom ICO structure...', err);
+  } catch {
+    if (fs.existsSync(icoPath)) {
+      console.log('ℹ ImageMagick not installed; keeping existing favicon.ico');
+    } else {
+      fs.copyFileSync(png32, icoPath);
+      console.log('ℹ ImageMagick not installed; copied 32x32 PNG as favicon.ico fallback');
+    }
   }
 
   // Also mirror into dist if dist directory exists

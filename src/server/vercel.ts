@@ -11,6 +11,15 @@ import { isAllowedOrigin } from '../middleware/auth';
 import { renderSeoHtml } from './seoHtml';
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Lightweight health check endpoints
+app.get(["/api/health", "/health", "/healthz"], (_req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json({ status: "ok", uptime: Math.floor(process.uptime()), time: new Date().toISOString() });
+});
 
 // Compress JSON/API payloads for faster mobile network delivery
 app.use(compression({ level: 6, threshold: 1024 }));
@@ -37,11 +46,6 @@ app.use(express.json({
   },
 }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
-
-app.get("/api/health", (req, res) => {
-  res.setHeader('Content-Type', 'application/json');
-  res.json({ status: "ok", time: new Date() });
-});
 
 // Mount router under /api
 app.use('/api', apiRouter);

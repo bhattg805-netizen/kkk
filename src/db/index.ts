@@ -1180,7 +1180,7 @@ export const createPool = () => {
 
     const realPool = new Pool({
       host,
-      port: parseInt(process.env.SQL_PORT || '5432', 10),
+      ...(isSocket ? {} : { port: parseInt(process.env.SQL_PORT || '5432', 10) }),
       user,
       password,
       database,
@@ -1248,7 +1248,7 @@ function wrapPoolWithInMemoryFallback(poolInstance: any) {
     try {
       const result = await originalQuery(...args);
       if (dbRuntimeStatus.mode === 'fallback') {
-        dbRuntimeStatus.mode = 'postgres';
+        dbRuntimeStatus.mode = process.env.SQL_HOST ? 'cloudsql' : 'postgres';
         dbRuntimeStatus.lastError = null;
       }
       return result;
@@ -1323,13 +1323,14 @@ const globalForDb = globalThis as unknown as {
   __securesmmDrizzleDb?: ReturnType<typeof drizzle<typeof schema>>;
 };
 
-const isServerlessEnv = Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const pool = globalForDb.__securesmmPgPool ?? createPool();
 if (!globalForDb.__securesmmPgPool) {
   globalForDb.__securesmmPgPool = pool;
-  // Run non-blocking schema check only on long-lived servers to avoid extra cold-start connections in serverless
-  if (isDatabaseConfigured && !isServerlessEnv) {
-    ensureSchemaReady((stmt) => pool.query(stmt)).catch(() => {});
+}
+
+export async function closeDbPool(): Promise<void> {
+  if (globalForDb.__securesmmPgPool && typeof globalForDb.__securesmmPgPool.end === 'function') {
+    await globalForDb.__securesmmPgPool.end();
   }
 }
 

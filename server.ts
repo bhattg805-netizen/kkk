@@ -7,14 +7,67 @@ import cookieParser from "cookie-parser";
 import compression from "compression";
 import { createServer as createViteServer } from "vite";
 
-import apiRouter from './src/server/api';
+import apiRouter, { stopOrderSyncCron } from './src/server/api';
+import { closeDbPool } from './src/db/index';
 import { isAllowedOrigin } from './src/middleware/auth';
 import { sitemapHandler, robotsHandler } from './src/server/sitemap';
 import { renderSeoHtml } from './src/server/seoHtml';
 
+function resolveAppRoot(): string {
+  const cwd = process.cwd();
+  if (fs.existsSync(path.join(cwd, 'dist', 'index.html')) || fs.existsSync(path.join(cwd, 'index.html'))) {
+    return cwd;
+  }
+  const scriptParent = path.resolve(path.dirname(process.argv[1] || ''), '..');
+  if (fs.existsSync(path.join(scriptParent, 'dist', 'index.html')) || fs.existsSync(path.join(scriptParent, 'index.html'))) {
+    return scriptParent;
+  }
+  return cwd;
+}
+
+function getListenPort(): number {
+  const raw = process.env.PORT;
+  if (!raw) return 3000;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) {
+    console.warn(`[Server] Invalid PORT "${raw}", falling back to 3000`);
+    return 3000;
+  }
+  return parsed;
+}
+
+// Keep process resilient against stray background promise rejections
+process.on('unhandledRejection', (reason) => {
+  console.error('[Process] Unhandled Promise Rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Process] Uncaught Exception:', err);
+  // Exit so process manager / container orchestrator can cleanly restart on fatal corruption
+  process.exit(1);
+});
+
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = getListenPort();
+  const HOST = process.env.HOST || '0.0.0.0';
+  const appRoot = resolveAppRoot();
+
+  // Trust reverse proxy headers (Cloud Run, Nginx, Render, Railway, Cloudflare)
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // Lightweight health check endpoints placed BEFORE redirects, compression, and auth
+  const healthHandler = (_req: express.Request, res: express.Response) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      status: "ok",
+      uptime: Math.floor(process.uptime()),
+      time: new Date().toISOString(),
+    });
+  };
+  app.get(["/api/health", "/health", "/healthz"], healthHandler);
 
   // High-performance gzip/deflate compression
   app.use(compression({
@@ -56,12 +109,6 @@ async function startServer() {
   }));
   app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-  // API routes go here FIRST
-  app.get("/api/health", (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.json({ status: "ok", time: new Date() });
-  });
-
   // Mount SMM API Router
   app.use('/api', apiRouter);
 
@@ -70,41 +117,37 @@ async function startServer() {
     res.status(404).json({ error: `API route ${req.method} ${req.path} not found.` });
   });
 
-  // Global Error Handler for /api/* requests
-  app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    if (req.path === '/api' || req.path.startsWith('/api/')) {
-      console.error('[API Handler Error]', err);
-      res.status(err.status || 500).json({ error: err.message || 'Internal Server Error' });
-      return;
-    }
-    next(err);
+  // SEO Dynamic Sitemap & Robots.txt Routes (always evaluated before static middleware)
+  app.get('/sitemap.xml', (req, res, next) => {
+    Promise.resolve(sitemapHandler(req, res)).catch(next);
+  });
+  app.get('/robots.txt', (req, res, next) => {
+    Promise.resolve(robotsHandler(req, res)).catch(next);
   });
 
-  // SEO Dynamic Sitemap & Robots.txt Routes (always evaluated before static middleware)
-  app.get('/sitemap.xml', sitemapHandler);
-  app.get('/robots.txt', robotsHandler);
-
   // Static assets serving with explicit favicon & PWA icon caching
-  const publicPath = path.join(process.cwd(), 'public');
-  app.use(express.static(publicPath, {
-    index: false,
-    maxAge: '1d',
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.ico')) {
-        res.setHeader('Content-Type', 'image/x-icon');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-      } else if (filePath.endsWith('.svg')) {
-        res.setHeader('Content-Type', 'image/svg+xml');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-      } else if (filePath.endsWith('.png')) {
-        res.setHeader('Content-Type', 'image/png');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-      } else if (filePath.endsWith('.webmanifest')) {
-        res.setHeader('Content-Type', 'application/manifest+json');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
+  const publicPath = path.join(appRoot, 'public');
+  if (fs.existsSync(publicPath)) {
+    app.use(express.static(publicPath, {
+      index: false,
+      maxAge: '1d',
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.ico')) {
+          res.setHeader('Content-Type', 'image/x-icon');
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        } else if (filePath.endsWith('.svg')) {
+          res.setHeader('Content-Type', 'image/svg+xml');
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        } else if (filePath.endsWith('.png')) {
+          res.setHeader('Content-Type', 'image/png');
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        } else if (filePath.endsWith('.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json');
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        }
       }
-    }
-  }));
+    }));
+  }
 
   const isHtmlPageRequest = (req: express.Request) => {
     if (req.method !== 'GET') return false;
@@ -139,7 +182,7 @@ async function startServer() {
     app.use(async (req, res, next) => {
       if (!isHtmlPageRequest(req)) return next();
       try {
-        const indexPath = path.join(process.cwd(), 'index.html');
+        const indexPath = path.join(appRoot, 'index.html');
         let rawHtml = fs.readFileSync(indexPath, 'utf-8');
         rawHtml = await vite.transformIndexHtml(req.originalUrl, rawHtml);
         const { statusCode, noIndex, html } = await renderSeoHtml(req, rawHtml);
@@ -156,48 +199,121 @@ async function startServer() {
 
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
+    const distPath = path.join(appRoot, 'dist');
     const distIndexPath = path.join(distPath, 'index.html');
-    const distTemplate = fs.existsSync(distIndexPath) ? fs.readFileSync(distIndexPath, 'utf-8') : '';
+    const fallbackIndexPath = path.join(appRoot, 'index.html');
+    const distTemplate = fs.existsSync(distIndexPath)
+      ? fs.readFileSync(distIndexPath, 'utf-8')
+      : fs.existsSync(fallbackIndexPath)
+        ? fs.readFileSync(fallbackIndexPath, 'utf-8')
+        : '';
 
-    app.use(express.static(distPath, {
-      index: false,
-      maxAge: '1y',
-      immutable: true,
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    if (!distTemplate) {
+      console.warn(`[Server] Warning: dist/index.html not found in ${appRoot}. Run "npm run build" before starting in production.`);
+    }
+
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath, {
+        index: false,
+        maxAge: '1d',
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          }
         }
-      }
-    }));
+      }));
+    }
 
     app.get('*', async (req, res) => {
-      if (!isHtmlPageRequest(req) || !distTemplate) {
+      if (!isHtmlPageRequest(req)) {
         res.status(404).end('Not Found');
         return;
       }
-      const rawUrl = req.originalUrl || req.url || '/';
-      const [p, queryPart] = rawUrl.split('?');
-      const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
-      const cleanPath = p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p;
-      if (rawHost === 'securesmm.in' || (cleanPath !== p && (rawHost === 'www.securesmm.in' || rawHost === 'securesmm.in'))) {
-        const qs = queryPart ? `?${queryPart}` : '';
-        res.redirect(301, `https://www.securesmm.in${cleanPath}${qs}`);
+      if (!distTemplate) {
+        res.status(503).send('Application build not found. Please run build and restart.');
         return;
       }
-      const { statusCode, noIndex, html } = await renderSeoHtml(req, distTemplate);
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-      if (noIndex) {
-        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      try {
+        const rawUrl = req.originalUrl || req.url || '/';
+        const [p, queryPart] = rawUrl.split('?');
+        const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
+        const cleanPath = p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p;
+        if (rawHost === 'securesmm.in' || (cleanPath !== p && (rawHost === 'www.securesmm.in' || rawHost === 'securesmm.in'))) {
+          const qs = queryPart ? `?${queryPart}` : '';
+          res.redirect(301, `https://www.securesmm.in${cleanPath}${qs}`);
+          return;
+        }
+        const { statusCode, noIndex, html } = await renderSeoHtml(req, distTemplate);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        if (noIndex) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.status(statusCode).send(html);
+      } catch (err) {
+        console.error('[SSR Fallback] renderSeoHtml failed, serving SPA shell:', err);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        res.status(200).send(distTemplate);
       }
-      res.status(statusCode).send(html);
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Full-Stack SMM Panel Server running on port ${PORT}`);
+  // Global Error Handler covering both API and HTML requests
+  app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('[Server Error]', err?.message || err);
+    if (res.headersSent) return;
+    if (req.path === '/api' || req.path.startsWith('/api/')) {
+      res.status(err?.status || 500).json({ error: err?.message || 'Internal Server Error' });
+      return;
+    }
+    res.status(err?.status || 500).send('Internal Server Error');
   });
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`Full-Stack SMM Panel Server running on http://${HOST}:${PORT} (mode=${process.env.NODE_ENV || 'development'})`);
+  });
+
+  // Prevent intermittent 502 Bad Gateway errors behind reverse proxies (Nginx / Cloud Run / ALB)
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
+
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    console.error(`[Server Listen Error] Failed to bind ${HOST}:${PORT}:`, err.code || err.message);
+    process.exit(1);
+  });
+
+  let shuttingDown = false;
+  const gracefulShutdown = async (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[Server] Received ${signal}. Shutting down gracefully...`);
+    stopOrderSyncCron();
+
+    const forceExitTimer = setTimeout(() => {
+      console.warn('[Server] Forced exit after shutdown timeout.');
+      process.exit(0);
+    }, 10000);
+    forceExitTimer.unref?.();
+
+    server.close(async () => {
+      try {
+        await closeDbPool();
+      } catch (err) {
+        console.warn('[Server] Error closing database pool:', err);
+      }
+      clearTimeout(forceExitTimer);
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('[Server Fatal Startup Error]:', err);
+  process.exit(1);
+});
