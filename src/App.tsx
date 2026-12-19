@@ -31,7 +31,7 @@ if (typeof window !== 'undefined') {
     } else {
       const bootToken =
         localStorage.getItem('smm_auth_token') ||
-        localStorage.getItem('youthsmm_token') ||
+        localStorage.getItem('securesmm_token') ||
         localStorage.getItem('auth_token');
       const bootUserRaw = localStorage.getItem('user');
       if (bootToken && bootUserRaw) {
@@ -44,7 +44,7 @@ if (typeof window !== 'undefined') {
           normEmail === 'bhattg805@gmai.com' ||
           normEmail.includes('bhattg805') ||
           bootUser?.role === 'admin';
-        const storedAdminActive = localStorage.getItem('youthsmm_admin_active');
+        const storedAdminActive = localStorage.getItem('securesmm_admin_active');
         const willShowAdmin = isAdminUser && (storedAdminActive === null || storedAdminActive === 'true');
         if (willShowAdmin) {
           loadAdminDashboardChunk();
@@ -55,7 +55,7 @@ if (typeof window !== 'undefined') {
       }
       fetchPublicSettings();
     }
-    const cachedSettingsRaw = localStorage.getItem('youthsmm_public_settings');
+    const cachedSettingsRaw = localStorage.getItem('securesmm_public_settings');
     if (cachedSettingsRaw) {
       const parsedSettings = JSON.parse(cachedSettingsRaw);
       if (parsedSettings?.activeTheme) {
@@ -102,7 +102,7 @@ function AppContent() {
     if (typeof window === 'undefined') return 'homepage';
     const hasToken = !!(
       localStorage.getItem('smm_auth_token') ||
-      localStorage.getItem('youthsmm_token') ||
+      localStorage.getItem('securesmm_token') ||
       localStorage.getItem('auth_token')
     );
     const hasUser = !!localStorage.getItem('user');
@@ -114,7 +114,7 @@ function AppContent() {
   const [adminActive, setAdminActive] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
-      const stored = localStorage.getItem('youthsmm_admin_active');
+      const stored = localStorage.getItem('securesmm_admin_active');
       if (stored !== null) return stored === 'true';
       const cached = localStorage.getItem('user');
       if (cached) {
@@ -129,7 +129,7 @@ function AppContent() {
   const [publicSettings, setPublicSettings] = useState<any>(() => {
     if (typeof window === 'undefined') return {};
     try {
-      const stored = localStorage.getItem('youthsmm_public_settings');
+      const stored = localStorage.getItem('securesmm_public_settings');
       return stored ? JSON.parse(stored) : {};
     } catch {
       return {};
@@ -139,7 +139,7 @@ function AppContent() {
   const handleToggleAdmin = (active: boolean) => {
     setAdminActive(active);
     try {
-      localStorage.setItem('youthsmm_admin_active', String(active));
+      localStorage.setItem('securesmm_admin_active', String(active));
     } catch {
       // ignore
     }
@@ -148,15 +148,15 @@ function AppContent() {
       loadUserDashboardChunk();
       if (token) {
         prefetchUserCatalog(token, { force: true }).then(() => {
-          window.dispatchEvent(new Event('youthsmm_catalog_updated'));
+          window.dispatchEvent(new Event('securesmm_catalog_updated'));
         });
       }
       try {
-        localStorage.removeItem('youthsmm_cached_services');
-        localStorage.removeItem('youthsmm_cached_services_v2');
-        localStorage.removeItem('youthsmm_cached_categories');
-        window.dispatchEvent(new Event('youthsmm_catalog_updated'));
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        localStorage.removeItem('securesmm_cached_services');
+        localStorage.removeItem('securesmm_cached_services_v2');
+        localStorage.removeItem('securesmm_cached_categories');
+        window.dispatchEvent(new Event('securesmm_catalog_updated'));
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) setPublicSettings(JSON.parse(stored));
       } catch (_) {}
       fetchPublicSettings({ force: true }).then((data) => {
@@ -173,7 +173,7 @@ function AppContent() {
       token ||
       (typeof window !== 'undefined'
         ? localStorage.getItem('smm_auth_token') ||
-          localStorage.getItem('youthsmm_token') ||
+          localStorage.getItem('securesmm_token') ||
           localStorage.getItem('auth_token')
         : null);
 
@@ -201,7 +201,7 @@ function AppContent() {
 
     const handleSettingsUpdated = () => {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) {
           const parsed = JSON.parse(stored);
           setPublicSettings(parsed);
@@ -215,7 +215,7 @@ function AppContent() {
         }
       });
     };
-    window.addEventListener('youthsmm_settings_updated', handleSettingsUpdated);
+    window.addEventListener('securesmm_settings_updated', handleSettingsUpdated);
     window.addEventListener('storage', handleSettingsUpdated);
 
     fetchPublicSettings().then((data) => {
@@ -251,7 +251,7 @@ function AppContent() {
         const desc = (data.seoDescription || '').trim();
         const isLegacyDesc =
           desc.includes("India's #1 cheapest & most trusted SMM panel") ||
-          desc.includes('YouthSMM is a reliable and affordable SMM panel');
+          desc.includes('SecureSMM is a reliable and affordable SMM panel');
         if (desc && !isLegacyDesc) {
           let metaDesc = document.querySelector("meta[name='description']") as HTMLMetaElement | null;
           if (metaDesc) {
@@ -286,7 +286,7 @@ function AppContent() {
     });
 
     return () => {
-      window.removeEventListener('youthsmm_settings_updated', handleSettingsUpdated);
+      window.removeEventListener('securesmm_settings_updated', handleSettingsUpdated);
       window.removeEventListener('storage', handleSettingsUpdated);
     };
   }, []);
@@ -313,7 +313,7 @@ function AppContent() {
     if (firebaseUser && user) {
       setViewMode('dashboard');
       if (isSuperAdminUser(user, adminEmail)) {
-        const stored = localStorage.getItem('youthsmm_admin_active');
+        const stored = localStorage.getItem('securesmm_admin_active');
         if (stored === null) {
           setAdminActive(true);
         }
@@ -321,7 +321,7 @@ function AppContent() {
     } else if (!firebaseUser && !loading) {
       const hasStoredSession = !!(
         localStorage.getItem('smm_auth_token') ||
-        localStorage.getItem('youthsmm_token') ||
+        localStorage.getItem('securesmm_token') ||
         localStorage.getItem('auth_token')
       );
       if (!hasStoredSession) {
@@ -351,7 +351,7 @@ function AppContent() {
             <RefreshCw className="w-10 h-10 text-[#FF3030] animate-spin" />
           </div>
           <div className="text-sm font-semibold tracking-wide text-gray-400 font-display">
-            {publicSettings.websiteName || 'youthsmm'} &middot; Loading workspace...
+            {publicSettings.websiteName || 'securesmm'} &middot; Loading workspace...
           </div>
         </div>
       );

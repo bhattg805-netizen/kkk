@@ -142,9 +142,9 @@ export const requireAuth = async (
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.split('Bearer ')[1].trim();
   } else if (req.headers.cookie) {
-    // Extract token from cookie (e.g. __session, auth_token, session_token, youthsmm_token)
+    // Extract token from cookie (e.g. __session, auth_token, session_token, securesmm_token)
     const cookieHeader = req.headers.cookie;
-    const match = cookieHeader.match(/(?:^|;\s*)(?:__session|auth_token|session_token|youthsmm_token)=([^;]+)/);
+    const match = cookieHeader.match(/(?:^|;\s*)(?:__session|auth_token|session_token|securesmm_token)=([^;]+)/);
     if (match && match[1]) {
       token = decodeURIComponent(match[1]).trim();
     }

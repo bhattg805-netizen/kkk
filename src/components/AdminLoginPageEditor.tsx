@@ -50,7 +50,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
   const [activeSection, setActiveSection] = useState<EditorSectionTab>('header');
   const [config, setConfig] = useState<LoginPageConfig>(() => parseLoginPageConfig(panelSettings));
   const [brandFields, setBrandFields] = useState({
-    websiteName: panelSettings?.websiteName || 'YouthSMM',
+    websiteName: panelSettings?.websiteName || 'SecureSMM',
     websiteLogo: panelSettings?.websiteLogo || '',
     statsOrdersDelivered: panelSettings?.statsOrdersDelivered || '25,000',
     statsRegisteredUsers: panelSettings?.statsRegisteredUsers || '10,000',
@@ -63,7 +63,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
   useEffect(() => {
     setConfig(parseLoginPageConfig(panelSettings));
     setBrandFields({
-      websiteName: panelSettings?.websiteName || 'YouthSMM',
+      websiteName: panelSettings?.websiteName || 'SecureSMM',
       websiteLogo: panelSettings?.websiteLogo || '',
       statsOrdersDelivered: panelSettings?.statsOrdersDelivered || '25,000',
       statsRegisteredUsers: panelSettings?.statsRegisteredUsers || '10,000',
@@ -190,7 +190,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
 
       const nextSettings = {
         ...panelSettings,
-        websiteName: brandFields.websiteName.trim() || 'YouthSMM',
+        websiteName: brandFields.websiteName.trim() || 'SecureSMM',
         websiteLogo: brandFields.websiteLogo.trim(),
         statsOrdersDelivered: brandFields.statsOrdersDelivered.trim() || '25,000',
         statsRegisteredUsers: brandFields.statsRegisteredUsers.trim() || '10,000',
@@ -214,8 +214,8 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
         setPanelSettings(savedSettings);
         invalidatePublicSettingsClientCache();
         try {
-          localStorage.setItem('youthsmm_public_settings', JSON.stringify(savedSettings));
-          window.dispatchEvent(new Event('youthsmm_settings_updated'));
+          localStorage.setItem('securesmm_public_settings', JSON.stringify(savedSettings));
+          window.dispatchEvent(new Event('securesmm_settings_updated'));
         } catch (_) {}
         onShowSuccess('Login Page changes saved! Refresh or open homepage to see updates live.');
       } else {
@@ -233,7 +233,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
     const defaults = cloneDefaultLoginPageConfig();
     setConfig(defaults);
     setBrandFields({
-      websiteName: 'YouthSMM',
+      websiteName: 'SecureSMM',
       websiteLogo: '',
       statsOrdersDelivered: '25,000',
       statsRegisteredUsers: '10,000',
@@ -409,7 +409,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
                   type="text"
                   value={brandFields.websiteName}
                   onChange={(e) => setBrandFields({ ...brandFields, websiteName: e.target.value })}
-                  placeholder="YouthSMM"
+                  placeholder="SecureSMM"
                   className={inputCls}
                 />
               </div>
@@ -432,7 +432,7 @@ export const AdminLoginPageEditor: React.FC<AdminLoginPageEditorProps> = ({
                 type="text"
                 value={brandFields.websiteLogo}
                 onChange={(e) => setBrandFields({ ...brandFields, websiteLogo: e.target.value })}
-                placeholder="Leave blank to keep animated YouthSMM logo"
+                placeholder="Leave blank to keep animated SecureSMM logo"
                 className={inputCls}
               />
             </div>

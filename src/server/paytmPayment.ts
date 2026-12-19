@@ -238,7 +238,7 @@ export async function createPaytmQrCode(params: {
   orderId: string;
 }): Promise<{ upiPayload: string; qrCodeData: string | null }> {
   const cleanVpa = params.vpa.trim();
-  const cleanName = (params.merchantName || 'YouthSMM').trim();
+  const cleanName = (params.merchantName || 'SecureSMM').trim();
   const amtStr = Number(params.amountInr).toFixed(2);
   const upiPayload = `upi://pay?pa=${encodeURIComponent(cleanVpa)}&pn=${encodeURIComponent(cleanName)}&am=${amtStr}&cu=INR&tr=${encodeURIComponent(params.orderId)}&tn=${encodeURIComponent(params.orderId)}`;
   const qrCodeData = await generateQrDataUrl(upiPayload);
@@ -352,7 +352,7 @@ export async function createPaytmOrder(
   let qrPayload = paymentUrl;
   if (input.vpaFallback && input.vpaFallback.trim()) {
     const cleanVpa = input.vpaFallback.trim();
-    const cleanName = (input.merchantName || 'YouthSMM').trim();
+    const cleanName = (input.merchantName || 'SecureSMM').trim();
     qrPayload = `upi://pay?pa=${encodeURIComponent(cleanVpa)}&pn=${encodeURIComponent(cleanName)}&am=${amountVal}&cu=INR&tr=${encodeURIComponent(input.orderId)}&tn=${encodeURIComponent(input.orderId)}`;
   }
 

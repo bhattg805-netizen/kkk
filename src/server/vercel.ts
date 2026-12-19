@@ -56,12 +56,12 @@ app.get('*', async (req, res, next) => {
     return next();
   }
 
-  // Canonicalize apex domain (youthsmm.com -> www.youthsmm.com) and strip trailing slashes on subpages
+  // Canonicalize apex domain (securesmm.in -> www.securesmm.in) and strip trailing slashes on subpages
   const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
   const cleanPath = p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p;
-  if (rawHost === 'youthsmm.com' || (cleanPath !== p && (rawHost === 'www.youthsmm.com' || rawHost === 'youthsmm.com'))) {
+  if (rawHost === 'securesmm.in' || (cleanPath !== p && (rawHost === 'www.securesmm.in' || rawHost === 'securesmm.in'))) {
     const qs = queryPart ? `?${queryPart}` : '';
-    return res.redirect(301, `https://www.youthsmm.com${cleanPath}${qs}`);
+    return res.redirect(301, `https://www.securesmm.in${cleanPath}${qs}`);
   }
 
   const candidatePaths = [

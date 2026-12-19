@@ -90,7 +90,7 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
   setShowContactModal,
   showSupportModal,
   setShowSupportModal,
-  websiteName = 'YouthSMM',
+  websiteName = 'SecureSMM',
   customTerms,
   customPrivacy,
   onSelectAuthMode,
@@ -123,7 +123,7 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
               date: new Date(b.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
               publishedIso: b.createdAt ? new Date(b.createdAt).toISOString() : undefined,
               modifiedIso: b.updatedAt ? new Date(b.updatedAt).toISOString() : undefined,
-              author: b.authorName || 'YouthSMM Editorial Team',
+              author: b.authorName || 'SecureSMM Editorial Team',
               excerpt: b.content.slice(0, 160) + (b.content.length > 160 ? '...' : ''),
               content: b.content,
               coverImage: b.coverImage,
@@ -163,7 +163,7 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
   // Update SEO & Article Schema whenever a specific blog post is opened
   useEffect(() => {
     if (!showBlogModal) {
-      updateStructuredData(null, 'youthsmm-article-ldjson');
+      updateStructuredData(null, 'securesmm-article-ldjson');
       return;
     }
     if (selectedBlog) {
@@ -173,13 +173,13 @@ export const LoginModals: React.FC<LoginModalsProps> = ({
           { name: 'Blog', path: '/blog' },
           { name: selectedBlog.title, path: `/blog/${selectedBlog.slug}` },
         ]),
-        'youthsmm-breadcrumb-ldjson'
+        'securesmm-breadcrumb-ldjson'
       );
-      updateStructuredData(generateArticleSchema(selectedBlog), 'youthsmm-article-ldjson');
+      updateStructuredData(generateArticleSchema(selectedBlog), 'securesmm-article-ldjson');
     } else if (!activeBlogSlug || !loadingBlogs) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.blog);
-      updateStructuredData(generateBreadcrumbSchema('Blog', '/blog'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-article-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Blog', '/blog'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-article-ldjson');
     }
   }, [showBlogModal, selectedBlog, activeBlogSlug, loadingBlogs]);
 
@@ -589,7 +589,7 @@ print(response.json())`,
                   <div className="p-3.5 rounded-2xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-100 dark:border-teal-900/30">
                     <span className="font-bold text-teal-700 dark:text-teal-300 block mb-1">100% Automated Sync</span>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Orders placed on your panel route directly to YouthSMM with instant status webhooks.
+                      Orders placed on your panel route directly to SecureSMM with instant status webhooks.
                     </p>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-100 dark:border-teal-900/30">

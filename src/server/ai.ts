@@ -718,7 +718,7 @@ export async function handleAiChat({
     console.error('Error fetching settings/catalog analysis for AI context:', e);
   }
 
-  const websiteName = settingsList.websiteName || 'YouthSMM';
+  const websiteName = settingsList.websiteName || 'SecureSMM';
   const telegramUsername = settingsList.telegramUsername || '@securesmmtursted';
   const whatsappNumber = settingsList.whatsappNumber || '8795005604';
 

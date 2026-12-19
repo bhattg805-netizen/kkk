@@ -261,7 +261,7 @@ function getGoogleOAuthRedirectUri(req: any, settingsMap?: Record<string, string
     return explicitUri;
   }
 
-  // 2. Custom App URL (e.g. APP_URL=https://www.youthsmm.com)
+  // 2. Custom App URL (e.g. APP_URL=https://www.securesmm.in)
   const customAppUrl = (
     process.env.APP_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
@@ -277,7 +277,7 @@ function getGoogleOAuthRedirectUri(req: any, settingsMap?: Record<string, string
   // 3. Dynamic header inspection (Vercel, Cloud Run, custom domain, or local dev)
   const rawProto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
   const proto = rawProto.split(',')[0].trim();
-  const rawHost = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'www.youthsmm.com';
+  const rawHost = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'www.securesmm.in';
   const host = rawHost.split(',')[0].trim();
 
   // Localhost environment
@@ -286,8 +286,8 @@ function getGoogleOAuthRedirectUri(req: any, settingsMap?: Record<string, string
   }
 
   // Production domain canonicalization
-  if (host === 'youthsmm.com' || host === 'www.youthsmm.com') {
-    return 'https://www.youthsmm.com/api/auth/google/callback';
+  if (host === 'securesmm.in' || host === 'www.securesmm.in') {
+    return 'https://www.securesmm.in/api/auth/google/callback';
   }
 
   return `https://${host}/api/auth/google/callback`;
@@ -619,7 +619,7 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
       path: '/'
     });
 
-    res.cookie('youthsmm_token', token, {
+    res.cookie('securesmm_token', token, {
       httpOnly: false,
       secure: true,
       sameSite: 'lax',
@@ -686,7 +686,7 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
             
             try {
               localStorage.setItem('smm_auth_token', token);
-              localStorage.setItem('youthsmm_token', token);
+              localStorage.setItem('securesmm_token', token);
               localStorage.setItem('auth_token', token);
               localStorage.setItem('user', JSON.stringify(safeUser));
             } catch(e) {
@@ -1053,7 +1053,7 @@ router.post('/auth/logout', async (req, res) => {
   try {
     res.clearCookie('auth_token', { path: '/' });
     res.clearCookie('oauth_state', { path: '/' });
-    res.clearCookie('youthsmm_token', { path: '/' });
+    res.clearCookie('securesmm_token', { path: '/' });
     res.clearCookie('session_token', { path: '/' });
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (error) {
@@ -1079,13 +1079,13 @@ async function logActivity(userId: number | null, action: string, details: strin
 const DEFAULT_SETTINGS: Record<string, string> = {
   websiteLogo: '',
   favicon: '',
-  websiteName: 'youthsmm',
+  websiteName: 'securesmm',
   defaultLanguage: 'English',
   homepageYoutubeId: '',
   addFundPageContent: '<div class="space-y-4"><p class="text-gray-300">You can add funds via All UPI, PhonePe QR 1, PhonePe Bonus QR 2, Binance Pay, or Crypto.</p></div>',
   orderIdSkip: '0',
-  seoKeywords: 'youthsmm, youthsmm panel, social growth hub india, creator engagement platform, automated instagram reels boost, youtube watchtime growth service, telegram channel expansion, spotify creator streams, bharatpe upi smm wallet, whitelabel reseller smm api, instant social marketing panel 2022',
-  seoDescription: 'Scale Instagram, YouTube, Telegram & Spotify effortlessly on YouthSMM. Wholesale creator rates, auto UPI wallet top-up, and live order tracking since 2022.',
+  seoKeywords: 'securesmm, securesmm panel, social growth hub india, creator engagement platform, automated instagram reels boost, youtube watchtime growth service, telegram channel expansion, spotify creator streams, bharatpe upi smm wallet, whitelabel reseller smm api, instant social marketing panel 2022',
+  seoDescription: 'Scale Instagram, YouTube, Telegram & Spotify effortlessly on SecureSMM. Wholesale creator rates, auto UPI wallet top-up, and live order tracking since 2022.',
   headerCode: '',
   footerCode: '',
   headerCodeAfterLogin: '',
@@ -1098,7 +1098,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   bannerBtnText: 'Earn now →',
   bannerBtnLink: 'affiliate',
   dashboardBanners: '',
-  greetingNotice: 'Place a new order in a few taps — orders delivered on YouthSMM | Main SMM Provider.',
+  greetingNotice: 'Place a new order in a few taps — orders delivered on SecureSMM | Main SMM Provider.',
 
   // 1. All UPI Payments (BharatPe / Multi-UPI Default)
   allUpiStatus: 'enabled',
@@ -1122,7 +1122,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   phonepeStatus: 'enabled',
   phonepeTitle: 'PhonePe Only',
   phonepeVpa: '8795005604@ybl',
-  phonepeMerchantName: 'YouthSMM PhonePe',
+  phonepeMerchantName: 'SecureSMM PhonePe',
   phonepeQrUrl: '',
   phonepeInstructions: 'Scan using PhonePe App for fast settlement.',
 
@@ -1130,7 +1130,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   phonepeBonusStatus: 'enabled',
   phonepeBonusTitle: 'PhonePe Only (QR 2)',
   phonepeBonusVpa: '8795005604@ibl',
-  phonepeBonusMerchantName: 'YouthSMM PhonePe QR 2',
+  phonepeBonusMerchantName: 'SecureSMM PhonePe QR 2',
   phonepeBonusQrUrl: '',
   phonepeBonusPercent: '2',
   phonepeBonusMinAmount: '1000',
@@ -1140,7 +1140,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   binanceStatus: 'enabled',
   binanceTitle: 'Binance Pay',
   binancePayId: '912837465',
-  binanceMerchantName: 'YouthSMM Binance',
+  binanceMerchantName: 'SecureSMM Binance',
   binanceQrUrl: '',
   binanceCurrency: 'USDT',
   binanceInstructions: 'Pay via Binance Pay App to ID: 912837465 or scan the Binance QR code.',
@@ -1150,7 +1150,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   cryptoTitle: 'Heleket (Crypto)',
   cryptoWalletAddress: 'TX9b57K8wX9q1mN4P2rS8tUvWxYzAbCdEf',
   cryptoNetwork: 'USDT (TRC20) / TRX',
-  cryptoMerchantName: 'YouthSMM Crypto Treasury',
+  cryptoMerchantName: 'SecureSMM Crypto Treasury',
   cryptoQrUrl: '',
   cryptoInstructions: 'Send USDT (TRC-20) or TRX to the official wallet address. Submit the 12-digit transaction ID or hash.',
 
@@ -1159,15 +1159,15 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   paytmTitle: 'Paytm Payment',
   paytmMinDeposit: '10',
   paytmVpa: '8795005604@paytm',
-  paytmMerchantName: 'YouthSMM Paytm',
+  paytmMerchantName: 'SecureSMM Paytm',
   paytmQrUrl: '',
-  paytmInstructions: 'Pay using Paytm Wallet, Paytm UPI, Debit/Credit Card, or NetBanking via Official Paytm Checkout. Your YouthSMM wallet credits automatically once confirmed.',
+  paytmInstructions: 'Pay using Paytm Wallet, Paytm UPI, Debit/Credit Card, or NetBanking via Official Paytm Checkout. Your SecureSMM wallet credits automatically once confirmed.',
 
   // 7. Google Pay Direct (Optional Method)
   gpayStatus: 'enabled',
   gpayTitle: 'Google Pay',
   gpayVpa: '8795005604@okaxis',
-  gpayMerchantName: 'YouthSMM Google Pay',
+  gpayMerchantName: 'SecureSMM Google Pay',
   gpayQrUrl: '',
   gpayInstructions: 'Scan with Google Pay App.',
 
@@ -1381,7 +1381,7 @@ async function executeSmmApiRequest(
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           'Accept': 'application/json, text/plain, */*',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 YouthSMM-Engine/4.0',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 SecureSMM-Engine/4.0',
           'Connection': 'keep-alive',
         },
         body: formParams.toString(),
@@ -4699,12 +4699,12 @@ router.post('/webhook/payment', async (req, res) => {
 
 // 4. Legacy Gateways Disabled (Exclusive BharatPe Gateway)
 router.post('/payment/razorpay/create-order', requireAuth, async (req: AuthRequest, res) => {
-  return res.status(403).json({ error: 'Razorpay is disabled. YouthSMM now exclusively supports BharatPe Payment Gateway.' });
+  return res.status(403).json({ error: 'Razorpay is disabled. SecureSMM now exclusively supports BharatPe Payment Gateway.' });
 });
 
 // 5. Legacy Razorpay Verification Disabled
 router.post('/payment/razorpay/verify', requireAuth, async (req: AuthRequest, res) => {
-  return res.status(403).json({ error: 'Razorpay is disabled. YouthSMM now exclusively supports BharatPe Payment Gateway.' });
+  return res.status(403).json({ error: 'Razorpay is disabled. SecureSMM now exclusively supports BharatPe Payment Gateway.' });
 });
 
 // Admin: Automated Payments Audit Ledger (Read-Only Real-Time Transaction Log)
@@ -5208,7 +5208,7 @@ function getPublicCryptoWebhookUrl(req: any, settingsMap?: Record<string, string
     return `${customAppUrl}/api/webhooks/crypto`;
   }
   const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
-  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'www.youthsmm.com').split(',')[0].trim();
+  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'www.securesmm.in').split(',')[0].trim();
   const proto = rawHost.includes('localhost') || rawHost.includes('127.0.0.1') ? 'http' : rawProto || 'https';
   return `${proto}://${rawHost}/api/webhooks/crypto`;
 }
@@ -5249,7 +5249,7 @@ async function getCryptoConversionSettings(settingsMap: Record<string, string>, 
   const networks = SUPPORTED_CRYPTO_NETWORKS.filter((n) => allowedSet.has(n.id));
   const instructions =
     settingsMap['cryptoInstructions'] ||
-    'Send the exact USDT amount on the selected blockchain network before the invoice expires. Your YouthSMM wallet credits automatically after blockchain confirmation.';
+    'Send the exact USDT amount on the selected blockchain network before the invoice expires. Your SecureSMM wallet credits automatically after blockchain confirmation.';
 
   return {
     enabled,
@@ -5451,7 +5451,7 @@ router.post('/user/crypto/create-invoice', requireAuth, async (req: AuthRequest,
       usdAmount,
       network: requestedNetwork,
       webhookUrl,
-      description: `YouthSMM Deposit ${orderId} (${usdAmount} USDT)`,
+      description: `SecureSMM Deposit ${orderId} (${usdAmount} USDT)`,
     });
 
     const [created] = await db
@@ -5793,7 +5793,7 @@ function getPublicPaytmBaseOrigin(req: any, settingsMap?: Record<string, string>
     return customAppUrl;
   }
   const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
-  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'www.youthsmm.com').split(',')[0].trim();
+  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'www.securesmm.in').split(',')[0].trim();
   const proto = rawHost.includes('localhost') || rawHost.includes('127.0.0.1') ? 'http' : rawProto || 'https';
   return `${proto}://${rawHost}`;
 }
@@ -5807,7 +5807,7 @@ function getPaytmGatewaySettings(settingsMap: Record<string, string>) {
   );
   const instructions =
     settingsMap['paytmInstructions'] ||
-    'Pay securely using Paytm App, Paytm UPI, Wallet, Card, or NetBanking. Your YouthSMM wallet credits automatically once Paytm confirms the transaction.';
+    'Pay securely using Paytm App, Paytm UPI, Wallet, Card, or NetBanking. Your SecureSMM wallet credits automatically once Paytm confirms the transaction.';
   return { enabled, title, minDepositInr, instructions };
 }
 
@@ -5936,7 +5936,7 @@ router.get('/user/paytm/config', requireAuth, async (req: AuthRequest, res) => {
     const creds = resolvePaytmCredentials(settingsMap['paytmMerchantId']);
     const cfg = getPaytmGatewaySettings(settingsMap);
     const vpa = (settingsMap['paytmVpa'] || '').trim();
-    const merchantName = (settingsMap['paytmMerchantName'] || 'YouthSMM Paytm').trim();
+    const merchantName = (settingsMap['paytmMerchantName'] || 'SecureSMM Paytm').trim();
 
     res.json({
       enabled: cfg.enabled,
@@ -5987,7 +5987,7 @@ router.post('/user/paytm/create-order', requireAuth, async (req: AuthRequest, re
     const amountInr = Number(rawAmount.toFixed(2));
     const orderId = `PTM-${req.user.id}-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
     const vpa = (settingsMap['paytmVpa'] || '').trim();
-    const merchantName = (settingsMap['paytmMerchantName'] || 'YouthSMM Paytm').trim();
+    const merchantName = (settingsMap['paytmMerchantName'] || 'SecureSMM Paytm').trim();
     const origin = getPublicPaytmBaseOrigin(req, settingsMap);
     const callbackUrl = `${origin}/api/paytm/callback`;
 
@@ -7579,7 +7579,7 @@ router.post('/admin/providers/:id/balance', requireAdmin, async (req: AuthReques
 
     const provider = prov[0];
     
-    // Query the external yuthsmm's API balance action
+    // Query the external securesmm's API balance action
     const params = new URLSearchParams();
     params.append('key', provider.apiKey);
     params.append('action', 'balance');
@@ -8744,7 +8744,7 @@ router.post('/admin/bharatpe/request-otp', requireAdmin, async (req: AuthRequest
     const smsDispatch = await sendOtpSms({
       phone: cleanPhone,
       otp: generatedOtp,
-      senderName: 'YouthSMM',
+      senderName: 'SecureSMM',
     });
 
     if (!smsDispatch.success) {
@@ -8826,7 +8826,7 @@ router.post('/admin/bharatpe/verify-otp', requireAdmin, async (req: AuthRequest,
     // Official Real BharatPe Merchant Configuration
     const realMerchantId = (process.env.BHARATPE_MERCHANT_ID || process.env.MERCHANT_ID || process.env.BHARATPE_MID || process.env.MID || '').trim();
     const realToken = (process.env.BHARATPE_TOKEN || process.env.TOKEN || process.env.BHARATPE_API_KEY || process.env.API_KEY || '').trim();
-    const finalMerchantName = merchantName?.trim() || process.env.BHARATPE_MERCHANT_NAME || 'YouthSMM';
+    const finalMerchantName = merchantName?.trim() || process.env.BHARATPE_MERCHANT_NAME || 'SecureSMM';
     const finalVpa = vpa?.trim() || process.env.BHARATPE_VPA || 'BHARATPE2H0D0Q1Y4T29351@unitype';
     const finalQrUrl = qrUrl?.trim() || process.env.BHARATPE_QR_URL || 'https://cdn.phototourl.com/free/2026-08-18-f25c7129-6d72-4b7a-9d01-b64aafa3d060.jpg';
 
@@ -8906,7 +8906,7 @@ router.post('/admin/bharatpe/unlink', requireAdmin, async (req: AuthRequest, res
 });
 
 // BharatPe Merchant API Credentials Lookup via Mobile OTP
-// Accessible at https://youthsmm.com/bharatpe_API
+// Accessible at https://securesmm.in/bharatpe_API
 router.post('/bharatpe/lookup/request-otp', async (req, res) => {
   try {
     const { phone } = req.body;
@@ -8935,7 +8935,7 @@ router.post('/bharatpe/lookup/request-otp', async (req, res) => {
     const smsDispatch = await sendOtpSms({
       phone: cleanPhone,
       otp: generatedOtp,
-      senderName: 'YouthSMM',
+      senderName: 'SecureSMM',
     });
 
     if (!smsDispatch.success) {
@@ -9276,7 +9276,7 @@ router.delete('/admin/blogs/:id', requireAdmin, async (req: AuthRequest, res) =>
 });
 
 // =====================================
-// YOUTHSMM AI CHATBOT & VOICE SUPPORT ENDPOINTS
+// SECURESMM AI CHATBOT & VOICE SUPPORT ENDPOINTS
 // =====================================
 
 router.post('/ai/chat', async (req: any, res) => {

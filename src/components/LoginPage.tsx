@@ -130,7 +130,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   const [publicSettings, setPublicSettings] = useState<any>(() => {
     if (typeof window === 'undefined') return {};
     try {
-      const stored = localStorage.getItem('youthsmm_public_settings');
+      const stored = localStorage.getItem('securesmm_public_settings');
       return stored ? JSON.parse(stored) : {};
     } catch {
       return {};
@@ -147,20 +147,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     setVisiblePublicServicesCount(50);
   }, [search, filterCategory, showServicesModal]);
   const [websiteName, setWebsiteName] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'youthsmm';
+    if (typeof window === 'undefined') return 'securesmm';
     try {
-      const stored = localStorage.getItem('youthsmm_public_settings');
+      const stored = localStorage.getItem('securesmm_public_settings');
       if (stored) {
         const parsed = JSON.parse(stored);
-        return parsed.websiteName || 'youthsmm';
+        return parsed.websiteName || 'securesmm';
       }
     } catch {}
-    return 'youthsmm';
+    return 'securesmm';
   });
   const [websiteLogo, setWebsiteLogo] = useState<string>(() => {
     if (typeof window === 'undefined') return '';
     try {
-      const stored = localStorage.getItem('youthsmm_public_settings');
+      const stored = localStorage.getItem('securesmm_public_settings');
       if (stored) {
         const parsed = JSON.parse(stored);
         return parsed.websiteLogo || '';
@@ -189,7 +189,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
       if (!data) return;
       setPublicSettings(data);
       if (data.websiteName !== undefined) {
-        setWebsiteName(data.websiteName || 'youthsmm');
+        setWebsiteName(data.websiteName || 'securesmm');
       }
       if (data.websiteLogo !== undefined) {
         setWebsiteLogo(data.websiteLogo || '');
@@ -206,16 +206,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
     const handleSettingsUpdated = () => {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) applyPublicData(JSON.parse(stored));
       } catch (_) {}
       fetchPublicSettings({ force: true }).then(applyPublicData);
     };
 
-    window.addEventListener('youthsmm_settings_updated', handleSettingsUpdated);
+    window.addEventListener('securesmm_settings_updated', handleSettingsUpdated);
     window.addEventListener('storage', handleSettingsUpdated);
     return () => {
-      window.removeEventListener('youthsmm_settings_updated', handleSettingsUpdated);
+      window.removeEventListener('securesmm_settings_updated', handleSettingsUpdated);
       window.removeEventListener('storage', handleSettingsUpdated);
     };
   }, []);
@@ -361,63 +361,63 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
     if (isNotFoundRoute) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.notFound);
-      updateStructuredData(null, 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(null, 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showServicesModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.services);
-      updateStructuredData(generateBreadcrumbSchema('Services', '/services'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Services', '/services'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showBlogModal) {
       // Article vs blog listing metadata & schema handled inside LoginModals when activeBlogSlug is resolved
       if (!activeBlogSlug) {
         updateSeoMetadata(PAGE_SEO_REGISTRY.blog);
-        updateStructuredData(generateBreadcrumbSchema('Blog', '/blog'), 'youthsmm-breadcrumb-ldjson');
+        updateStructuredData(generateBreadcrumbSchema('Blog', '/blog'), 'securesmm-breadcrumb-ldjson');
       }
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showAboutModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.about);
-      updateStructuredData(generateBreadcrumbSchema('About Us', '/about'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('About Us', '/about'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showTermsModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.terms);
-      updateStructuredData(generateBreadcrumbSchema('Terms of Service', '/terms'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Terms of Service', '/terms'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showPrivacyModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.privacy);
-      updateStructuredData(generateBreadcrumbSchema('Privacy Policy', '/privacy'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Privacy Policy', '/privacy'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showContactModal || showSupportModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.contact);
-      updateStructuredData(generateBreadcrumbSchema('Contact Us', '/contact'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Contact Us', '/contact'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showApiModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY['api-docs']);
-      updateStructuredData(generateBreadcrumbSchema('API Documentation', '/api-docs'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('API Documentation', '/api-docs'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showChildPanelsModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY['child-panels']);
-      updateStructuredData(generateBreadcrumbSchema('Child Panels', '/child-panels'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Child Panels', '/child-panels'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (showAffiliatesModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.affiliates);
-      updateStructuredData(generateBreadcrumbSchema('Affiliates', '/affiliates'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Affiliates', '/affiliates'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (isFaqRoute) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.faq);
-      updateStructuredData(generateBreadcrumbSchema('FAQ', '/faq'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(generateFaqSchema(), 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('FAQ', '/faq'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(generateFaqSchema(), 'securesmm-faq-ldjson');
     } else if (isLoginRoute || isLoginPath || showForgotModal) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.login);
-      updateStructuredData(generateBreadcrumbSchema('Login', '/login'), 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(generateBreadcrumbSchema('Login', '/login'), 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else if (isRegisterPath) {
       updateSeoMetadata(PAGE_SEO_REGISTRY.register);
-      updateStructuredData(null, 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(null, 'youthsmm-faq-ldjson');
+      updateStructuredData(null, 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(null, 'securesmm-faq-ldjson');
     } else {
       updateSeoMetadata(PAGE_SEO_REGISTRY.home);
-      updateStructuredData(null, 'youthsmm-breadcrumb-ldjson');
-      updateStructuredData(generateFaqSchema(), 'youthsmm-faq-ldjson');
+      updateStructuredData(null, 'securesmm-breadcrumb-ldjson');
+      updateStructuredData(generateFaqSchema(), 'securesmm-faq-ldjson');
     }
   }, [
     isNotFoundRoute,
@@ -639,11 +639,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               window.history.replaceState(null, '', '/');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            aria-label={`${websiteName || 'YouthSMM'} Homepage`}
+            aria-label={`${websiteName || 'SecureSMM'} Homepage`}
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             {websiteLogo ? (
-              <img src={websiteLogo} alt={websiteName || 'youthsmm'} width={168} height={48} fetchPriority="high" className="h-10 sm:h-12 max-w-[160px] sm:max-w-[190px] object-contain" decoding="async" referrerPolicy="no-referrer" />
+              <img src={websiteLogo} alt={websiteName || 'securesmm'} width={168} height={48} fetchPriority="high" className="h-10 sm:h-12 max-w-[160px] sm:max-w-[190px] object-contain" decoding="async" referrerPolicy="no-referrer" />
             ) : (
               <AnimatedLogo size="lg" showText={true} badgeText={loginConfig.header.brandBadgeText || 'Since 2022'} />
             )}
@@ -667,7 +667,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               <a
                 href="/about"
                 onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowAboutModal(true); }}
-                aria-label="About YouthSMM"
+                aria-label="About SecureSMM"
                 className="hidden md:inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:text-red-600 hover:bg-[#F5F0E4] border border-[#EAE3D2] transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <span>{loginConfig.header.aboutLabel || 'About Us'}</span>
@@ -700,7 +700,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               <a
                 href="/contact"
                 onClick={(e) => { e.preventDefault(); closeAllPublicModals(); setShowContactModal(true); }}
-                aria-label="Contact YouthSMM Support"
+                aria-label="Contact SecureSMM Support"
                 className="hidden lg:inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:text-red-600 hover:bg-[#F5F0E4] border border-[#EAE3D2] transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <span>{loginConfig.header.contactLabel || 'Contact'}</span>
@@ -742,7 +742,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                   setIsLoginRoute(true);
                   document.getElementById('auth-form-card')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                aria-label="Sign in to YouthSMM"
+                aria-label="Sign in to SecureSMM"
                 className="hidden xl:inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <LogIn className="w-3.5 h-3.5" />
@@ -944,7 +944,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               We couldn&apos;t find that page
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-md mx-auto">
-              The URL you requested may have moved or is no longer available. Explore our active YouthSMM public pages below:
+              The URL you requested may have moved or is no longer available. Explore our active SecureSMM public pages below:
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <a
@@ -1235,7 +1235,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
                 <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-stone-900 tracking-tight leading-[1.16] font-display break-words">
                   Welcome Back to{' '}
-                  <span className="text-[#ef1b1b]">{websiteName || 'YouthSMM'} Portal</span>
+                  <span className="text-[#ef1b1b]">{websiteName || 'SecureSMM'} Portal</span>
                 </h2>
 
                 <p className="text-xs sm:text-base text-stone-600 leading-relaxed font-normal max-w-xl">

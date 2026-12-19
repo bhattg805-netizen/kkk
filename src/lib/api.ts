@@ -1,5 +1,5 @@
 /**
- * Centralized API configuration & robust request helpers for YouthSMM.
+ * Centralized API configuration & robust request helpers for SecureSMM.
  * Seamlessly supports both unified full-stack deployments (same-origin /api/...)
  * and separated frontend/backend deployments (via VITE_API_URL environment variable).
  */
@@ -25,8 +25,8 @@ export const API_BASE_URL = (() => {
         return '';
       }
 
-      // 2. If running on youthsmm.com or www.youthsmm.com, frontend and backend are unified on Vercel
-      if (currentHost.includes('youthsmm.com')) {
+      // 2. If running on securesmm.in or www.securesmm.in, frontend and backend are unified on Vercel
+      if (currentHost.includes('securesmm.in')) {
         return '';
       }
 
@@ -37,10 +37,10 @@ export const API_BASE_URL = (() => {
     } catch (_) {}
   }
 
-  // 4. Normalize youthsmm.com -> www.youthsmm.com to avoid 308 redirect dropping CORS headers
+  // 4. Normalize securesmm.in -> www.securesmm.in to avoid 308 redirect dropping CORS headers
   let normalized = RAW_API_BASE.replace(/\/+$/, '');
-  if (normalized === 'https://youthsmm.com' || normalized === 'http://youthsmm.com') {
-    normalized = 'https://www.youthsmm.com';
+  if (normalized === 'https://securesmm.in' || normalized === 'http://securesmm.in') {
+    normalized = 'https://www.securesmm.in';
   }
 
   return normalized;
@@ -105,13 +105,13 @@ export async function safeParseResponse<T = any>(res: Response): Promise<T> {
 export const DEFAULT_PUBLIC_SETTINGS: Record<string, string> = {
   websiteLogo: '',
   favicon: '',
-  websiteName: 'YouthSMM',
+  websiteName: 'SecureSMM',
   defaultLanguage: 'en',
   homepageYoutubeId: '',
   addFundPageContent: '<div class="space-y-4"><p class="text-gray-300">You can add funds via All UPI, PhonePe, Binance Pay, or Crypto.</p></div>',
   orderIdSkip: '0',
-  seoKeywords: 'youthsmm, youthsmm panel, social growth hub india, creator engagement platform, automated instagram reels boost, youtube watchtime growth service, telegram channel expansion, spotify creator streams, bharatpe upi smm wallet, whitelabel reseller smm api, instant social marketing panel 2022',
-  seoDescription: 'Scale Instagram, YouTube, Telegram & Spotify effortlessly on YouthSMM. Wholesale creator rates, auto UPI wallet top-up, and live order tracking since 2022.',
+  seoKeywords: 'securesmm, securesmm panel, social growth hub india, creator engagement platform, automated instagram reels boost, youtube watchtime growth service, telegram channel expansion, spotify creator streams, bharatpe upi smm wallet, whitelabel reseller smm api, instant social marketing panel 2022',
+  seoDescription: 'Scale Instagram, YouTube, Telegram & Spotify effortlessly on SecureSMM. Wholesale creator rates, auto UPI wallet top-up, and live order tracking since 2022.',
   headerCode: '',
   footerCode: '',
   headerCodeAfterLogin: '',
@@ -126,18 +126,18 @@ export const DEFAULT_PUBLIC_SETTINGS: Record<string, string> = {
   allUpiQrUrl: 'https://cdn.phototourl.com/free/2026-08-19-fb27bf3a-b964-4e34-8c41-baf3080dd047.jpg',
   allUpiInstructions: 'Scan with PhonePe, Google Pay, Paytm, BharatPe, or any UPI app to complete payment.',
   bharatpePhone: '8795005604',
-  bharatpeMerchantName: 'youthsmm',
+  bharatpeMerchantName: 'securesmm',
   bharatpeVpa: 'BHARATPE2H0D0Q1Y4T29351@unitype',
   bharatpeStatus: 'linked',
   bharatpeQrUrl: 'https://cdn.phototourl.com/free/2026-08-18-f25c7129-6d72-4b7a-9d01-b64aafa3d060.jpg',
   phonepeStatus: 'disabled',
   phonepeTitle: 'PhonePe Only',
   phonepeVpa: '8795005604@ybl',
-  phonepeMerchantName: 'YouthSMM PhonePe',
+  phonepeMerchantName: 'SecureSMM PhonePe',
   phonepeBonusStatus: 'enabled',
   phonepeBonusTitle: 'PhonePe Only (QR 2)',
   phonepeBonusVpa: '8795005604@ibl',
-  phonepeBonusMerchantName: 'YouthSMM PhonePe QR 2',
+  phonepeBonusMerchantName: 'SecureSMM PhonePe QR 2',
   phonepeBonusPercent: '2',
   phonepeBonusMinAmount: '1000',
   binanceStatus: 'enabled',
@@ -152,11 +152,11 @@ export const DEFAULT_PUBLIC_SETTINGS: Record<string, string> = {
   paytmStatus: 'enabled',
   paytmTitle: 'Paytm Only',
   paytmVpa: '8795005604@paytm',
-  paytmMerchantName: 'YouthSMM Paytm',
+  paytmMerchantName: 'SecureSMM Paytm',
   gpayStatus: 'enabled',
   gpayTitle: 'Google Pay',
   gpayVpa: '8795005604@okaxis',
-  gpayMerchantName: 'YouthSMM Google Pay',
+  gpayMerchantName: 'SecureSMM Google Pay',
   stripeStatus: 'disabled',
   paypalStatus: 'disabled',
   usdManualStatus: 'disabled',
@@ -180,7 +180,7 @@ export const DEFAULT_PUBLIC_SETTINGS: Record<string, string> = {
   bannerBtnText: 'Earn now →',
   bannerBtnLink: 'affiliate',
   dashboardBanners: '',
-  greetingNotice: 'Place a new order in a few taps — orders delivered on YouthSMM | Main SMM Provider.',
+  greetingNotice: 'Place a new order in a few taps — orders delivered on SecureSMM | Main SMM Provider.',
   childPanelPrice: '₹ 1,500 / month',
   childPanelTitle: 'Rent a Child Panel',
   childPanelDescription: 'Start your own automated SMM panel website connected to our provider API',
@@ -217,7 +217,7 @@ export async function fetchPublicSettings(options?: { force?: boolean }): Promis
     let cached: Record<string, string> = {};
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) {
           cached = JSON.parse(stored);
         }
@@ -246,7 +246,7 @@ export async function fetchPublicSettings(options?: { force?: boolean }): Promis
                 cachedPublicSettingsTimestamp = Date.now();
                 if (typeof window !== 'undefined') {
                   try {
-                    localStorage.setItem('youthsmm_public_settings', JSON.stringify(merged));
+                    localStorage.setItem('securesmm_public_settings', JSON.stringify(merged));
                     if (merged.websiteLogo) localStorage.setItem('websiteLogo', merged.websiteLogo);
                     if (merged.websiteName) localStorage.setItem('websiteName', merged.websiteName);
                   } catch (_) {}
@@ -358,9 +358,9 @@ export async function prefetchUserCatalog(
         cachedCatalogFetchedAt = Date.now();
         if (typeof window !== 'undefined') {
           try {
-            localStorage.setItem('youthsmm_cached_categories', JSON.stringify(categoriesList));
-            localStorage.removeItem('youthsmm_cached_services');
-            localStorage.setItem('youthsmm_cached_services_v2', JSON.stringify(servicesList));
+            localStorage.setItem('securesmm_cached_categories', JSON.stringify(categoriesList));
+            localStorage.removeItem('securesmm_cached_services');
+            localStorage.setItem('securesmm_cached_services_v2', JSON.stringify(servicesList));
           } catch (_) {}
         }
         return result;
@@ -386,10 +386,10 @@ export async function prefetchUserCatalog(
       if (typeof window !== 'undefined') {
         try {
           if (result.categories.length > 0) {
-            localStorage.setItem('youthsmm_cached_categories', JSON.stringify(result.categories));
+            localStorage.setItem('securesmm_cached_categories', JSON.stringify(result.categories));
           }
-          localStorage.removeItem('youthsmm_cached_services');
-          localStorage.setItem('youthsmm_cached_services_v2', JSON.stringify(result.services));
+          localStorage.removeItem('securesmm_cached_services');
+          localStorage.setItem('securesmm_cached_services_v2', JSON.stringify(result.services));
         } catch (_) {}
       }
 

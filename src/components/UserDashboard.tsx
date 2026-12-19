@@ -240,7 +240,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [categories, setCategories] = useState<Category[]>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('youthsmm_cached_categories');
+        const stored = localStorage.getItem('securesmm_cached_categories');
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -252,8 +252,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [services, setServices] = useState<Service[]>(() => {
     if (typeof window !== 'undefined') {
       try {
-        localStorage.removeItem('youthsmm_cached_services');
-        const stored = localStorage.getItem('youthsmm_cached_services_v2');
+        localStorage.removeItem('securesmm_cached_services');
+        const stored = localStorage.getItem('securesmm_cached_services_v2');
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed)) return parsed;
@@ -279,20 +279,20 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [publicSettings, setPublicSettings] = useState<any>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) return JSON.parse(stored);
       } catch (_) {}
     }
     return {};
   });
 
-  // Theme State: YouthSMM Bold Red & Charcoal Dark (#101010, #1C1C1C, #FF3030)
+  // Theme State: SecureSMM Bold Red & Charcoal Dark (#101010, #1C1C1C, #FF3030)
   // When the new Charcoal & Orange theme is active, User Panel stays strictly in Dark Mode (no Light/Cream mode).
   const isCharcoalOrangeTheme = normalizeWebsiteThemeId(publicSettings?.activeTheme) === 'charcoal-orange';
   const [userDarkModePref, setUserDarkModePref] = useState<boolean>(() => {
     const saved = localStorage.getItem('user_theme_mode');
     if (saved === 'cream' || saved === 'light') return false;
-    return true; // Default to YouthSMM Bold Red & Dark Theme
+    return true; // Default to SecureSMM Bold Red & Dark Theme
   });
   const isDarkMode = isCharcoalOrangeTheme ? true : userDarkModePref;
 
@@ -602,7 +602,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   useEffect(() => {
     const syncFromStorage = () => {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         if (stored) setPublicSettings(JSON.parse(stored));
       } catch (_) {}
     };
@@ -618,18 +618,18 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       });
     };
 
-    window.addEventListener('youthsmm_settings_updated', handleUpdate);
+    window.addEventListener('securesmm_settings_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
 
     const handleCatalogUpdate = () => {
       loadCatalogFast(true);
     };
-    window.addEventListener('youthsmm_catalog_updated', handleCatalogUpdate);
+    window.addEventListener('securesmm_catalog_updated', handleCatalogUpdate);
 
     return () => {
-      window.removeEventListener('youthsmm_settings_updated', handleUpdate);
+      window.removeEventListener('securesmm_settings_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
-      window.removeEventListener('youthsmm_catalog_updated', handleCatalogUpdate);
+      window.removeEventListener('securesmm_catalog_updated', handleCatalogUpdate);
     };
   }, []);
 
@@ -643,7 +643,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     const authToken =
       token ||
       localStorage.getItem('smm_auth_token') ||
-      localStorage.getItem('youthsmm_token') ||
+      localStorage.getItem('securesmm_token') ||
       localStorage.getItem('auth_token') ||
       '';
     if (!authToken) return;
@@ -741,7 +741,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
   const fetchDashboardData = async () => {
     try {
-      const authToken = token || localStorage.getItem('smm_auth_token') || localStorage.getItem('youthsmm_token') || localStorage.getItem('auth_token') || '';
+      const authToken = token || localStorage.getItem('smm_auth_token') || localStorage.getItem('securesmm_token') || localStorage.getItem('auth_token') || '';
       const headers = { Authorization: `Bearer ${authToken}` };
 
       if (activeTab === 'new-order' || activeTab === 'mass-order') {
@@ -916,7 +916,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       const res = await fetch(`/api/orders/${orderId}/refill`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('youthsmm_token') || ''}`,
+          'Authorization': `Bearer ${localStorage.getItem('securesmm_token') || ''}`,
           'Content-Type': 'application/json'
         }
       });
@@ -965,7 +965,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     }
 
     setLoading(true);
-    const authToken = token || localStorage.getItem('smm_auth_token') || localStorage.getItem('youthsmm_token') || localStorage.getItem('auth_token') || '';
+    const authToken = token || localStorage.getItem('smm_auth_token') || localStorage.getItem('securesmm_token') || localStorage.getItem('auth_token') || '';
     try {
       const res = await fetch('/api/orders/new', {
         method: 'POST',
@@ -1625,7 +1625,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             {publicSettings.websiteLogo ? (
               <img 
                 src={publicSettings.websiteLogo} 
-                alt={publicSettings.websiteName || 'YouthSMM'} 
+                alt={publicSettings.websiteName || 'SecureSMM'} 
                 className="h-8 max-w-[140px] object-contain" 
                 decoding="async"
                 referrerPolicy="no-referrer"
@@ -1888,7 +1888,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               {publicSettings.websiteLogo ? (
                 <img
                   src={publicSettings.websiteLogo}
-                  alt={publicSettings.websiteName || 'YouthSMM'}
+                  alt={publicSettings.websiteName || 'SecureSMM'}
                   className="h-7 max-w-[120px] object-contain"
                   decoding="async"
                   referrerPolicy="no-referrer"
@@ -1911,7 +1911,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </button>
           </div>
 
-          {/* Top Red Balance & Level Card (YouthSMM Bold Red Branding) */}
+          {/* Top Red Balance & Level Card (SecureSMM Bold Red Branding) */}
           <div className="bg-gradient-to-br from-[#FF3030] via-[#E82626] to-[#C91818] text-white rounded-3xl p-5 shadow-lg shadow-red-950/40 text-left relative overflow-hidden border border-red-500/30">
             {/* Subtle light bubble in background */}
             <div className="hidden sm:block absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/10 filter blur-lg pointer-events-none" />
@@ -2012,7 +2012,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
           {/* WhatsApp Direct Support Button in Left Sidebar */}
           <a
-            href={`https://wa.me/91${(publicSettings.whatsappNumber || '8795005604').replace(/[^0-9]/g, '') || '8795005604'}?text=${encodeURIComponent(`Hello ${publicSettings.websiteName || 'YouthSMM'} Support, I need help with my account.`)}`}
+            href={`https://wa.me/91${(publicSettings.whatsappNumber || '8795005604').replace(/[^0-9]/g, '') || '8795005604'}?text=${encodeURIComponent(`Hello ${publicSettings.websiteName || 'SecureSMM'} Support, I need help with my account.`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-all cursor-pointer group shadow-xs"
@@ -2035,7 +2035,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
           {/* Sidebar Footer Copyright */}
           <div className={`pt-2 text-[11px] font-semibold pl-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-            {publicSettings.footerCopyright || `© ${publicSettings.websiteName || 'YouthSMM'} | Main SMM Provider`}
+            {publicSettings.footerCopyright || `© ${publicSettings.websiteName || 'SecureSMM'} | Main SMM Provider`}
           </div>
         </aside>
 
@@ -2164,7 +2164,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <span className="text-[#FF3030] truncate max-w-full">{user.name || user.email}</span>
               </h1>
               <p className={`text-[11px] sm:text-xs font-medium mt-1 leading-snug max-w-lg ${isDarkMode ? 'text-gray-300' : 'text-stone-600'}`}>
-                {publicSettings.greetingNotice || `Place a new order in a few taps — orders delivered on ${publicSettings.websiteName || 'YouthSMM'} | Main SMM Provider.`}
+                {publicSettings.greetingNotice || `Place a new order in a few taps — orders delivered on ${publicSettings.websiteName || 'SecureSMM'} | Main SMM Provider.`}
               </p>
             </div>
 
@@ -2234,7 +2234,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
 
           {/* ========================================================================= */}
-          {/* TAB 1: NEW ORDER / DASHBOARD (YouthSMM Bold Red Cards) */}
+          {/* TAB 1: NEW ORDER / DASHBOARD (SecureSMM Bold Red Cards) */}
           {/* ========================================================================= */}
           {activeTab === 'new-order' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -3055,7 +3055,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     )}
                   </div>
 
-                  {/* Submit Button (YouthSMM Bold Red CTA) */}
+                  {/* Submit Button (SecureSMM Bold Red CTA) */}
                   <button
                     type="submit"
                     disabled={loading}
@@ -3073,7 +3073,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </form>
               </div>
 
-              {/* Right Column: Order Summary Card (YouthSMM Bold Red Header & Charcoal Card) */}
+              {/* Right Column: Order Summary Card (SecureSMM Bold Red Header & Charcoal Card) */}
               <div className="space-y-6">
                 <div className={`${isDarkMode ? 'bg-[#1C1C1C] border border-[#292929] text-white shadow-xl shadow-black/40' : 'bg-white border border-[#EAE3D2]'} rounded-3xl shadow-xs overflow-hidden`}>
                   {/* Top Red Header Bar */}
@@ -4003,7 +4003,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h2 className={`text-lg sm:text-xl font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Reseller API Credentials & Docs</h2>
-                  <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Connect your website or panel to YouthSMM seamlessly using standard SMM API v2</p>
+                  <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Connect your website or panel to SecureSMM seamlessly using standard SMM API v2</p>
                 </div>
               </div>
 
@@ -4297,7 +4297,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <div className={`p-4 rounded-2xl border text-xs ${isDarkMode ? 'bg-[#141414] border-[#282828] text-gray-200' : 'bg-teal-50 border-teal-200 text-teal-900'}`}>
                   <span className="font-extrabold">Price: </span>
                   <span className="font-black text-sm text-[#FF4D4D]">{publicSettings.childPanelPrice || '₹ 1,500 / month'}</span>
-                  <p className="text-[11px] text-gray-400 mt-1">Set your nameservers to: <span className="font-mono font-bold text-gray-200">{publicSettings.childPanelNameservers || 'ns1.youthsmm.com & ns2.youthsmm.com'}</span></p>
+                  <p className="text-[11px] text-gray-400 mt-1">Set your nameservers to: <span className="font-mono font-bold text-gray-200">{publicSettings.childPanelNameservers || 'ns1.securesmm.in & ns2.securesmm.in'}</span></p>
                 </div>
 
                 <form
@@ -4520,7 +4520,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
-                    <span className="text-[#FF3030]">🤖</span> {publicSettings.websiteName || 'YouthSMM'} AI Assistant
+                    <span className="text-[#FF3030]">🤖</span> {publicSettings.websiteName || 'SecureSMM'} AI Assistant
                   </h2>
                   <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                     Ask anything about orders, services, payments, UTR verification, refill warranty, or connect with Telegram
@@ -4549,7 +4549,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   whatsappNumber={publicSettings.whatsappNumber || '8795005604'}
                   telegramUsername={publicSettings.telegramUsername || '@securesmmtursted'}
                   telegramChannel={publicSettings.telegramChannel || 'https://t.me/securesmmtursted'}
-                  websiteName={publicSettings.websiteName || 'YouthSMM'}
+                  websiteName={publicSettings.websiteName || 'SecureSMM'}
                 />
               </Suspense>
             </div>
@@ -4573,7 +4573,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* WhatsApp Support Direct Channel */}
                 <a
-                  href={`https://wa.me/91${(publicSettings.whatsappNumber || '8795005604').replace(/[^0-9]/g, '') || '8795005604'}?text=${encodeURIComponent(`Hello ${publicSettings.websiteName || 'YouthSMM'} Support, I need help with my account.`)}`}
+                  href={`https://wa.me/91${(publicSettings.whatsappNumber || '8795005604').replace(/[^0-9]/g, '') || '8795005604'}?text=${encodeURIComponent(`Hello ${publicSettings.websiteName || 'SecureSMM'} Support, I need help with my account.`)}`}
                   target="_blank"
                   rel="noreferrer"
                   className={`p-5 rounded-3xl ${isDarkMode ? 'bg-[#141414] border-emerald-500/30 hover:bg-[#1E1E1E]' : 'bg-emerald-50 hover:bg-emerald-100/80 border-emerald-200'} border transition-all flex items-center space-x-4 cursor-pointer group`}
@@ -4593,7 +4593,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </div>
                 </a>
 
-                {/* YouthSMM AI Assistant */}
+                {/* SecureSMM AI Assistant */}
                 <div
                   onClick={() => setActiveTab('ai-chat')}
                   className={`p-5 rounded-3xl ${isDarkMode ? 'bg-[#141414] border-[#FF3030]/30 hover:bg-[#1E1E1E]' : 'bg-red-50 hover:bg-red-100/80 border-red-200'} border transition-all flex items-center space-x-4 cursor-pointer group`}
@@ -4603,7 +4603,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </div>
                   <div>
                     <div className="text-[10px] font-extrabold uppercase text-[#FF4D4D] flex items-center space-x-1">
-                      <span>YouthSMM AI Assistant</span>
+                      <span>SecureSMM AI Assistant</span>
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     </div>
                     <div className={`font-mono font-black ${isDarkMode ? 'text-white' : 'text-gray-900'} text-sm`}>24x7 Instant AI Bot</div>
@@ -4636,7 +4636,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="text-[10px] font-extrabold uppercase text-purple-400">Email Helpdesk</div>
                     <div className={`font-mono font-black ${isDarkMode ? 'text-white' : 'text-gray-900'} text-xs break-all sm:truncate`}>
-                      {publicSettings.supportEmail || 'support@youthsmm.com'}
+                      {publicSettings.supportEmail || 'support@securesmm.in'}
                     </div>
                     <div className="text-[10px] text-purple-400 font-semibold">{publicSettings.supportWorkingHours || '24x7 Customer Helpdesk'}</div>
                   </div>
@@ -4743,7 +4743,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className={`text-lg font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Terms of Service</h3>
-                <p className="text-xs text-gray-400">{publicSettings.websiteName || 'YouthSMM'} User Agreement & Policies</p>
+                <p className="text-xs text-gray-400">{publicSettings.websiteName || 'SecureSMM'} User Agreement & Policies</p>
               </div>
             </div>
 
@@ -4752,10 +4752,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <div className="whitespace-pre-wrap">{publicSettings.termsOfService}</div>
               ) : (
                 <>
-                  <p>1. By placing an order with {publicSettings.websiteName || 'YouthSMM'}, you automatically accept all the below listed terms of services whether you read them or not.</p>
+                  <p>1. By placing an order with {publicSettings.websiteName || 'SecureSMM'}, you automatically accept all the below listed terms of services whether you read them or not.</p>
                   <p>2. We reserve the right to change these terms of service without notice. You are expected to read all terms before placing every order to ensure you are up to date with any changes.</p>
-                  <p>3. {publicSettings.websiteName || 'YouthSMM'} rates are subject to change at any time without notice. The payment/refund policy stays in effect in the case of rate changes.</p>
-                  <p>4. Disclaimer: {publicSettings.websiteName || 'YouthSMM'} will not be responsible for any damages you or your business may suffer.</p>
+                  <p>3. {publicSettings.websiteName || 'SecureSMM'} rates are subject to change at any time without notice. The payment/refund policy stays in effect in the case of rate changes.</p>
+                  <p>4. Disclaimer: {publicSettings.websiteName || 'SecureSMM'} will not be responsible for any damages you or your business may suffer.</p>
                 </>
               )}
             </div>
@@ -4833,16 +4833,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h3 className={`text-lg font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>About {publicSettings.websiteName || 'YouthSMM'}</h3>
+                <h3 className={`text-lg font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>About {publicSettings.websiteName || 'SecureSMM'}</h3>
                 <p className="text-xs text-gray-400">Automated Social Media Growth & SMM Reseller Platform</p>
               </div>
             </div>
 
             <div className={`overflow-y-auto flex-1 pr-2 text-xs space-y-4 leading-relaxed font-normal ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
               <div className={`p-4 rounded-2xl border space-y-2 ${isDarkMode ? 'bg-[#141414] border-[#282828]' : 'bg-gray-50 border-gray-200'}`}>
-                <h4 className={`font-bold text-xs ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>What is {publicSettings.websiteName || 'YouthSMM'}?</h4>
+                <h4 className={`font-bold text-xs ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>What is {publicSettings.websiteName || 'SecureSMM'}?</h4>
                 <p>
-                  <strong>{publicSettings.websiteName || 'YouthSMM'}</strong> is a high-speed, automated Social Media Marketing (SMM) reseller panel. We provide high-retention promotion packages for Instagram, YouTube, Facebook, Telegram, TikTok, and Twitter/X with instant execution.
+                  <strong>{publicSettings.websiteName || 'SecureSMM'}</strong> is a high-speed, automated Social Media Marketing (SMM) reseller panel. We provide high-retention promotion packages for Instagram, YouTube, Facebook, Telegram, TikTok, and Twitter/X with instant execution.
                 </p>
               </div>
 
@@ -5054,11 +5054,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <WhatsAppSupportButton
         phoneNumber={publicSettings.whatsappNumber || '8795005604'}
         isDarkMode={isDarkMode}
-        websiteName={publicSettings.websiteName || 'YouthSMM'}
+        websiteName={publicSettings.websiteName || 'SecureSMM'}
         userName={user.username || user.name || 'User'}
       />
 
-      {/* Floating YouthSMM AI Chat Assistant (idle-deferred on mobile) */}
+      {/* Floating SecureSMM AI Chat Assistant (idle-deferred on mobile) */}
       {mountFloatingAiBot && (
         <Suspense fallback={null}>
           <AiChatBot
@@ -5075,7 +5075,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             whatsappNumber={publicSettings.whatsappNumber || '8795005604'}
             telegramUsername={publicSettings.telegramUsername || '@securesmmtursted'}
             telegramChannel={publicSettings.telegramChannel || 'https://t.me/securesmmtursted'}
-            websiteName={publicSettings.websiteName || 'YouthSMM'}
+            websiteName={publicSettings.websiteName || 'SecureSMM'}
           />
         </Suspense>
       )}

@@ -36,7 +36,7 @@ export function getCanonicalBaseUrl(req?: Request, customDomainSetting?: string)
   // 1. Explicit domain configured in settings table
   if (customDomainSetting && /^https?:\/\//i.test(customDomainSetting.trim())) {
     const cleanCustom = customDomainSetting.trim().replace(/\/+$/, '');
-    if (/^https?:\/\/youthsmm\.com$/i.test(cleanCustom)) {
+    if (/^https?:\/\/securesmm\.in$/i.test(cleanCustom)) {
       return CANONICAL_SITE_URL;
     }
     return cleanCustom;
@@ -50,7 +50,7 @@ export function getCanonicalBaseUrl(req?: Request, customDomainSetting?: string)
     const host = rawHost.split(',')[0].trim().toLowerCase();
 
     if (host && !host.includes('localhost') && !host.includes('127.0.0.1')) {
-      if (host === 'youthsmm.com' || host === 'www.youthsmm.com') {
+      if (host === 'securesmm.in' || host === 'www.securesmm.in') {
         return CANONICAL_SITE_URL;
       }
       const safeProto = proto === 'http' ? 'https' : proto;
@@ -70,7 +70,7 @@ export function getCanonicalBaseUrl(req?: Request, customDomainSetting?: string)
     .trim()
     .replace(/\/+$/, '');
   if (envUrl && /^https?:\/\//i.test(envUrl)) {
-    if (/^https?:\/\/youthsmm\.com$/i.test(envUrl)) {
+    if (/^https?:\/\/securesmm\.in$/i.test(envUrl)) {
       return CANONICAL_SITE_URL;
     }
     return envUrl;
@@ -209,7 +209,7 @@ Disallow: /signup`;
 export function generateRobotsTxt(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
 
-  return `# robots.txt for YouthSMM
+  return `# robots.txt for SecureSMM
 
 User-agent: *
 Allow: /

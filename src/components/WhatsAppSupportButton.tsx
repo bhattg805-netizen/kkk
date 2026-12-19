@@ -9,7 +9,7 @@ interface WhatsAppSupportButtonProps {
 
 export const WhatsAppSupportButton: React.FC<WhatsAppSupportButtonProps> = ({
   phoneNumber = '8795005604',
-  websiteName = 'YouthSMM',
+  websiteName = 'SecureSMM',
 }) => {
   const cleanPhone = phoneNumber.replace(/[^0-9]/g, '') || '8795005604';
   const fullInternationalPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;

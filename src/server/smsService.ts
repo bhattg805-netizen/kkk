@@ -25,7 +25,7 @@ interface SendSmsResult {
 export async function sendOtpSms(params: SendSmsParams): Promise<SendSmsResult> {
   const cleanPhone = String(params.phone || '').replace(/\D/g, '').slice(-10);
   const otp = String(params.otp || '').trim();
-  const senderName = params.senderName || 'YouthSMM';
+  const senderName = params.senderName || 'SecureSMM';
 
   if (!cleanPhone || cleanPhone.length !== 10) {
     return {

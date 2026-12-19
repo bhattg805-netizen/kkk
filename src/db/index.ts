@@ -59,7 +59,7 @@ export const isDatabaseConfigured = Boolean(
 // In-Memory Database Store for offline / local preview operation
 const now = new Date();
 const defaultSettingsList = [
-  { key: 'websiteName', value: 'YouthSMM' },
+  { key: 'websiteName', value: 'SecureSMM' },
   { key: 'defaultLanguage', value: 'en' },
   { key: 'whatsappNumber', value: '8795005604' },
   { key: 'telegramUsername', value: '@securesmmtursted' },
@@ -1222,7 +1222,7 @@ export const createPool = () => {
     port: parseInt(process.env.SQL_PORT || '5432', 10),
     user: process.env.SQL_USER || process.env.SQL_ADMIN_USER || 'postgres',
     password: process.env.SQL_PASSWORD || process.env.SQL_ADMIN_PASSWORD || '',
-    database: process.env.SQL_DB_NAME || 'youthsmm',
+    database: process.env.SQL_DB_NAME || 'securesmm',
     ssl: process.env.SQL_SSL === 'true' ? { rejectUnauthorized: false } : false,
     connectionTimeoutMillis: 10000,
     max: isServerless ? 1 : 5,
@@ -1319,14 +1319,14 @@ function wrapPoolWithInMemoryFallback(poolInstance: any) {
 
 // Global singleton pool & Drizzle instance per serverless container / Node process
 const globalForDb = globalThis as unknown as {
-  __youthsmmPgPool?: any;
-  __youthsmmDrizzleDb?: ReturnType<typeof drizzle<typeof schema>>;
+  __securesmmPgPool?: any;
+  __securesmmDrizzleDb?: ReturnType<typeof drizzle<typeof schema>>;
 };
 
 const isServerlessEnv = Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const pool = globalForDb.__youthsmmPgPool ?? createPool();
-if (!globalForDb.__youthsmmPgPool) {
-  globalForDb.__youthsmmPgPool = pool;
+const pool = globalForDb.__securesmmPgPool ?? createPool();
+if (!globalForDb.__securesmmPgPool) {
+  globalForDb.__securesmmPgPool = pool;
   // Run non-blocking schema check only on long-lived servers to avoid extra cold-start connections in serverless
   if (isDatabaseConfigured && !isServerlessEnv) {
     ensureSchemaReady((stmt) => pool.query(stmt)).catch(() => {});
@@ -1334,7 +1334,7 @@ if (!globalForDb.__youthsmmPgPool) {
 }
 
 // Initialize Drizzle with the single shared pool and schema
-export const db = globalForDb.__youthsmmDrizzleDb ?? drizzle(pool, { schema });
-if (!globalForDb.__youthsmmDrizzleDb) {
-  globalForDb.__youthsmmDrizzleDb = db;
+export const db = globalForDb.__securesmmDrizzleDb ?? drizzle(pool, { schema });
+if (!globalForDb.__securesmmDrizzleDb) {
+  globalForDb.__securesmmDrizzleDb = db;
 }

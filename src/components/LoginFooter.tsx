@@ -33,7 +33,7 @@ interface LoginFooterProps {
 }
 
 export const LoginFooter: React.FC<LoginFooterProps> = ({
-  websiteName = 'YouthSMM',
+  websiteName = 'SecureSMM',
   websiteLogo,
   telegramUrl = 'https://t.me/securesmmtursted',
   footerConfig,
@@ -52,13 +52,13 @@ export const LoginFooter: React.FC<LoginFooterProps> = ({
 }) => {
   const brandDescription =
     footerConfig?.brandDescription ||
-    'YouthSMM provides affordable social media marketing services for Instagram, YouTube, Facebook, Telegram and other popular platforms.';
+    "SecureSMM (securesmm.in) is India's trusted automated SMM panel since 2022 — delivering wholesale Instagram, YouTube, Telegram, Facebook & Spotify growth with instant UPI top-ups, refill guarantees, and reseller API v2 support.";
   const telegramLabel = footerConfig?.telegramLabel || 'Telegram';
   const supportBtnLabel = footerConfig?.supportBtnLabel || '24/7 Support';
   const col1Heading = footerConfig?.col1Heading || 'Services';
   const col2Heading = footerConfig?.col2Heading || 'Company';
   const col3Heading = footerConfig?.col3Heading || 'Support';
-  const copyrightText = footerConfig?.copyrightText || '© 2026 YouthSMM. All rights reserved.';
+  const copyrightText = footerConfig?.copyrightText || '© 2026 SecureSMM. All rights reserved.';
   const showBottomLinks = footerConfig?.showBottomLinks !== false;
 
   return (
@@ -75,7 +75,7 @@ export const LoginFooter: React.FC<LoginFooterProps> = ({
               {websiteLogo ? (
                 <img
                   src={websiteLogo}
-                  alt={websiteName || 'YouthSMM'}
+                  alt={websiteName || 'SecureSMM'}
                   className="h-8 max-w-[150px] object-contain"
                   decoding="async"
                   referrerPolicy="no-referrer"

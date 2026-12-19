@@ -14,7 +14,7 @@ if (!fs.existsSync(svgPath)) {
 const svgBuffer = fs.readFileSync(svgPath);
 
 async function generate() {
-  console.log('--- Generating High-Fidelity YouthSMM Icons ---');
+  console.log('--- Generating High-Fidelity SecureSMM Icons ---');
 
   const sizes = [
     { name: 'favicon-16x16.png', size: 16 },
@@ -65,7 +65,7 @@ async function generate() {
     console.log('✓ Successfully synced icons to dist/');
   }
 
-  console.log('All YouthSMM icons generated successfully and verified!');
+  console.log('All SecureSMM icons generated successfully and verified!');
 }
 
 generate().catch(err => {

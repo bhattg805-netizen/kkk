@@ -406,7 +406,7 @@ export async function createCryptoInvoice(input: CreateCryptoInvoiceInput): Prom
       price_currency: 'usd',
       pay_currency: payCurrency,
       order_id: input.orderId,
-      order_description: input.description || `YouthSMM Wallet Top-Up (${input.orderId})`,
+      order_description: input.description || `SecureSMM Wallet Top-Up (${input.orderId})`,
       ipn_callback_url: input.webhookUrl || undefined,
     };
 

@@ -47,7 +47,7 @@ export const CLERK_PUBLISHABLE_KEY = ((import.meta as any).env?.VITE_CLERK_PUBLI
 function saveToken(authToken: string, userObj?: any) {
   try {
     localStorage.setItem(TOKEN_STORAGE_KEY, authToken);
-    localStorage.setItem('youthsmm_token', authToken);
+    localStorage.setItem('securesmm_token', authToken);
     localStorage.setItem('auth_token', authToken);
     if (userObj) {
       localStorage.setItem('user', JSON.stringify(userObj));
@@ -60,7 +60,7 @@ function saveToken(authToken: string, userObj?: any) {
 function removeStoredTokens() {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem('youthsmm_token');
+    localStorage.removeItem('securesmm_token');
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
   } catch (e) {
@@ -96,7 +96,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     if (typeof window === 'undefined') return null;
     return (
       localStorage.getItem(TOKEN_STORAGE_KEY) ||
-      localStorage.getItem('youthsmm_token') ||
+      localStorage.getItem('securesmm_token') ||
       localStorage.getItem('auth_token')
     );
   });
@@ -105,7 +105,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     try {
       const storedToken =
         localStorage.getItem(TOKEN_STORAGE_KEY) ||
-        localStorage.getItem('youthsmm_token') ||
+        localStorage.getItem('securesmm_token') ||
         localStorage.getItem('auth_token');
       if (!storedToken) return null;
       const cached = localStorage.getItem('user');
@@ -118,7 +118,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     if (typeof window === 'undefined') return false;
     const hasToken = !!(
       localStorage.getItem(TOKEN_STORAGE_KEY) ||
-      localStorage.getItem('youthsmm_token') ||
+      localStorage.getItem('securesmm_token') ||
       localStorage.getItem('auth_token')
     );
     if (!hasToken) return false;
@@ -139,7 +139,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     const activeToken =
       token ||
       localStorage.getItem(TOKEN_STORAGE_KEY) ||
-      localStorage.getItem('youthsmm_token') ||
+      localStorage.getItem('securesmm_token') ||
       localStorage.getItem('auth_token');
     if (!activeToken) return;
 
@@ -214,7 +214,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
       } else if (!isClerkSignedIn) {
         const storedToken =
           localStorage.getItem(TOKEN_STORAGE_KEY) ||
-          localStorage.getItem('youthsmm_token') ||
+          localStorage.getItem('securesmm_token') ||
           localStorage.getItem('auth_token');
         if (!storedToken) {
           setUser(null);
@@ -268,7 +268,7 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     const initAuth = async () => {
       const storedToken =
         localStorage.getItem(TOKEN_STORAGE_KEY) ||
-        localStorage.getItem('youthsmm_token') ||
+        localStorage.getItem('securesmm_token') ||
         localStorage.getItem('auth_token');
 
       if (!storedToken) {

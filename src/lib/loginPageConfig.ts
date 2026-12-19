@@ -112,10 +112,10 @@ export const DEFAULT_LOGIN_PAGE_CONFIG: LoginPageConfig = {
   main: {
     showHeroBadge: true,
     heroBadgeText: 'MAIN SMM PROVIDER',
-    heroHeadlineLine1: 'Grow Smarter With YouthSMM',
-    heroHeadlineLine2: 'Powerful Social Media Solutions',
+    heroHeadlineLine1: "India's Fastest & Most Trusted",
+    heroHeadlineLine2: 'SMM Panel — SecureSMM',
     heroDescription:
-      'Access fast, affordable and easy-to-use social media marketing services for Instagram, YouTube, Facebook, TikTok and more — all from one powerful dashboard.',
+      'Scale Instagram followers & Reels views, YouTube watch hours, Telegram members, and Facebook growth effortlessly on SecureSMM. Wholesale creator rates, instant auto UPI wallet top-up, refill protection, and live API v2 tracking 24/7.',
     primaryCtaText: 'Create Account',
     showSecondaryCta: true,
     secondaryCtaText: 'Browse all services',
@@ -150,13 +150,13 @@ export const DEFAULT_LOGIN_PAGE_CONFIG: LoginPageConfig = {
   footer: {
     showFooter: true,
     brandDescription:
-      'YouthSMM provides affordable social media marketing services for Instagram, YouTube, Facebook, Telegram and other popular platforms.',
+      "SecureSMM (securesmm.in) is India's trusted automated SMM panel since 2022 — delivering wholesale Instagram, YouTube, Telegram, Facebook & Spotify growth with instant UPI top-ups, refill guarantees, and reseller API v2 support.",
     telegramLabel: 'Telegram',
     supportBtnLabel: '24/7 Support',
     col1Heading: 'Services',
     col2Heading: 'Company',
     col3Heading: 'Support',
-    copyrightText: '© 2026 YouthSMM. All rights reserved.',
+    copyrightText: '© 2026 SecureSMM. All rights reserved.',
     showBottomLinks: true,
   },
 };

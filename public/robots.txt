@@ -1,4 +1,4 @@
-# robots.txt for YouthSMM
+# robots.txt for SecureSMM
 
 User-agent: *
 Allow: /
@@ -88,4 +88,4 @@ User-agent: Googlebot-Image
 Allow: /
 
 # Sitemap Location
-Sitemap: https://www.youthsmm.com/sitemap.xml
+Sitemap: https://www.securesmm.in/sitemap.xml

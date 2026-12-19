@@ -44,7 +44,7 @@ interface ExplosionFlash {
 const STAR_PALETTES = [
   // 1. Royal Golden Stars (सुनहरे सितारे)
   ['#FFD700', '#FFE066', '#FFA500', '#FFF8DC', '#FFC107', '#FFFFFF'],
-  // 2. YouthSMM Ruby Red & Crimson Stars (लाल व सिंदूरी सितारे)
+  // 2. SecureSMM Ruby Red & Crimson Stars (लाल व सिंदूरी सितारे)
   ['#FF3030', '#FF4500', '#FF1493', '#FF6347', '#FFD700', '#FFFFFF'],
   // 3. Emerald & Lime Green Stars (हरे व पन्ना सितारे)
   ['#00FF7F', '#10B981', '#34D399', '#6EE7B7', '#FDE047', '#FFFFFF'],

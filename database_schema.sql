@@ -1,5 +1,5 @@
 -- ====================================================================
--- YOUTHSMM DATABASE SCHEMA (STANDARD POSTGRESQL)
+-- SECURESMM DATABASE SCHEMA (STANDARD POSTGRESQL)
 -- Run this SQL in your PostgreSQL Database / SQL Editor
 -- ====================================================================
 
@@ -243,7 +243,7 @@ ON CONFLICT (email) DO UPDATE SET role = 'admin', status = 'active';
 
 -- Initial System Settings
 INSERT INTO settings (key, value) VALUES
-  ('websiteName', 'YouthSMM'),
+  ('websiteName', 'SecureSMM'),
   ('defaultLanguage', 'en'),
   ('whatsappNumber', '8795005604'),
   ('activeTheme', 'candid'),

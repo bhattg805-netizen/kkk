@@ -269,7 +269,7 @@ function buildSsrBodyHtml(
 
   const headerHtml = `<header style="max-width:1152px;margin:12px auto 0;padding:0 16px;">
     <div style="background:#FFFDF9;border:1px solid #EAE3D2;border-radius:20px;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-      <a href="/" aria-label="YouthSMM Homepage" class="animated-logo-banner" style="display:inline-flex;align-items:center;text-decoration:none;"><img class="animated-logo-banner-img" src="/assets/aistudio/image_438537c2.png" alt="YouthSMM — SMM Panel" width="168" height="56" style="height:52px;width:auto;display:block;object-fit:contain;" /></a>
+      <a href="/" aria-label="SecureSMM Homepage" class="animated-logo-banner" style="display:inline-flex;align-items:center;text-decoration:none;"><img class="animated-logo-banner-img" src="/assets/aistudio/securesmm_logo.png" alt="SecureSMM — SMM Panel" width="168" height="56" style="height:52px;width:auto;display:block;object-fit:contain;" /></a>
       <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600;">
         ${navLinks.map((l) => `<a href="${l.href}" style="color:#44403c;text-decoration:none;padding:6px 10px;border-radius:10px;border:1px solid #EAE3D2;background:#FFFDF9;">${escapeHtmlText(l.label)}</a>`).join('')}
       </nav>
@@ -290,7 +290,8 @@ function buildSsrBodyHtml(
       <a href="/terms" style="color:#44403c;text-decoration:none;">Terms of Service</a>
       <a href="/privacy" style="color:#44403c;text-decoration:none;">Privacy Policy</a>
     </nav>
-    <p>&copy; 2026 YouthSMM. All rights reserved.</p>
+    <p style="margin:0 0 12px;max-width:580px;line-height:1.55;">SecureSMM (securesmm.in) is India&apos;s trusted automated SMM panel since 2022 — delivering wholesale Instagram, YouTube, Telegram, Facebook &amp; Spotify growth with instant UPI top-ups, refill guarantees, and reseller API v2 support.</p>
+    <p>&copy; 2026 SecureSMM. All rights reserved.</p>
   </footer>`;
 
   const ssrHeroStyles = `<style>
@@ -312,9 +313,9 @@ function buildSsrBodyHtml(
     mainContent = `<article class="ssr-card">
       <nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtmlText(matchedArticle.title)}</span></nav>
       <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:12px 0;color:#1c1917;">${escapeHtmlText(matchedArticle.title)}</h1>
-      <p style="color:#57534e;font-size:14px;">By ${escapeHtmlText(matchedArticle.author || 'YouthSMM Editorial Team')} &middot; ${escapeHtmlText(matchedArticle.category || 'Creator Growth')}</p>
+      <p style="color:#57534e;font-size:14px;">By ${escapeHtmlText(matchedArticle.author || 'SecureSMM Editorial Team')} &middot; ${escapeHtmlText(matchedArticle.category || 'Creator Growth')}</p>
       <div style="margin-top:16px;color:#44403c;">${paragraphs}</div>
-      <p style="margin-top:20px;"><a href="/blog">&larr; Back to all YouthSMM Blog guides</a> &middot; <a href="/services">Explore SMM Services</a></p>
+      <p style="margin-top:20px;"><a href="/blog">&larr; Back to all SecureSMM Blog guides</a> &middot; <a href="/services">Explore SMM Services</a></p>
     </article>`;
   } else if (normalizedPath === '/blog') {
     const articlesHtml = blogListingItems
@@ -340,7 +341,7 @@ function buildSsrBodyHtml(
           <td style="padding:8px;border-bottom:1px solid #EAE3D2;">#${s.id}</td>
           <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${escapeHtmlText(s.categoryName)}</td>
           <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${escapeHtmlText(s.name)}</td>
-          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">$${s.pricePerThousand.toFixed(2)} / 1K</td>
+          <td style="padding:8px;border-bottom:1px solid #EAE3D2;">&#8377;${s.pricePerThousand.toFixed(2)} / 1K</td>
           <td style="padding:8px;border-bottom:1px solid #EAE3D2;">${s.minAmount} - ${s.maxAmount}</td>
         </tr>`
       )
@@ -369,14 +370,14 @@ function buildSsrBodyHtml(
       <h2>Supported Social Media Platforms</h2>
       <p>Automated Instagram followers and Reels views, YouTube watch-time and subscribers, Telegram channel members, Facebook page engagement, TikTok views, and Spotify growth campaigns.</p>
       <h2>Reseller Features</h2>
-      <p>Wholesale per-1K rates, instant automated order routing, minimum and maximum quantity transparency, refill-eligible packages, and API v2 compatibility. <a href="/login">Sign in to YouthSMM</a> or explore <a href="/child-panels">Reseller Child Panels</a>.</p>
+      <p>Wholesale per-1K rates, instant automated order routing, minimum and maximum quantity transparency, refill-eligible packages, and API v2 compatibility. <a href="/login">Sign in to SecureSMM</a> or explore <a href="/child-panels">Reseller Child Panels</a>.</p>
       ${servicesTableHtml}</section>`;
   } else if (normalizedPath === '/about') {
     mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>About Us</span></nav>
-      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">About YouthSMM — Creator Growth Engine Since 2022</h1>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">About SecureSMM &mdash; Trusted Indian SMM Panel Since 2022</h1>
       <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
-      <h2>What is YouthSMM?</h2>
-      <p>YouthSMM is India&apos;s leading automated Social Media Marketing (SMM) platform empowering content creators, influencers, digital marketers, small businesses, and agencies since 2022 to accelerate digital growth across all major networks.</p>
+      <h2>What is SecureSMM?</h2>
+      <p>SecureSMM is India&apos;s leading automated Social Media Marketing (SMM) platform empowering content creators, influencers, digital marketers, small businesses, and agencies since 2022 to accelerate digital growth across all major networks.</p>
       <h2>Key Capabilities</h2>
       <ul>
         <li><strong>Instant Automated Delivery:</strong> Orders route automatically 24/7 through high-speed server APIs with zero manual delay.</li>
@@ -388,7 +389,7 @@ function buildSsrBodyHtml(
       </ul>
       <h2>How To Get Started in 3 Easy Steps</h2>
       <ol>
-        <li>Create your free YouthSMM account or <a href="/login">sign in</a>.</li>
+        <li>Create your free SecureSMM account or <a href="/login">sign in</a>.</li>
         <li>Add funds via instant UPI QR or cryptocurrency and pick from our <a href="/services">services catalog</a>.</li>
         <li>Track live delivery and automated status updates right from your dashboard.</li>
       </ol></section>`;
@@ -412,7 +413,7 @@ function buildSsrBodyHtml(
     mainContent = `<div class="ssr-hero-grid">
       <div>
         <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#F5EFE0;border:1px solid #E0D5BE;color:#dc2626;font-size:11px;font-weight:800;letter-spacing:0.06em;">RESELLER PORTAL ACCESS</div>
-        <h2 class="ssr-hero-h1">Welcome Back to <span style="color:#ef1b1b;">YouthSMM Portal</span></h2>
+        <h2 class="ssr-hero-h1">Welcome Back to <span style="color:#ef1b1b;">SecureSMM Portal</span></h2>
         <p style="color:#57534e;font-size:15px;line-height:1.6;margin:0 0 18px;">${escapeHtmlText(seoConfig.description)}</p>
         <ul style="padding-left:18px;color:#44403c;font-size:13px;line-height:1.7;">
           <li>Real-time order tracking &amp; automated refills across 2,400+ services</li>
@@ -443,21 +444,21 @@ function buildSsrBodyHtml(
       <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">White-Label Reseller Child Panels Setup</h1>
       <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>Launch Your Own Branded SMM Panel</h2>
-      <p>Start a turnkey social media marketing storefront on your custom domain connected directly to YouthSMM infrastructure, with automated catalog syncing, flexible profit markups, and built-in payment gateways.</p>
+      <p>Start a turnkey social media marketing storefront on your custom domain connected directly to SecureSMM infrastructure, with automated catalog syncing, flexible profit markups, and built-in payment gateways.</p>
       <h2>Included Reseller Features</h2>
       <ul>
         <li><strong>Custom Domain Setup:</strong> Point your domain nameservers with automated SSL security included.</li>
-        <li><strong>100% Automated Sync:</strong> Orders submitted by your customers route seamlessly to YouthSMM with instant webhook status updates.</li>
+        <li><strong>100% Automated Sync:</strong> Orders submitted by your customers route seamlessly to SecureSMM with instant webhook status updates.</li>
         <li><strong>Custom Pricing &amp; Profits:</strong> Set your own wholesale or retail markup percentages per service and category.</li>
         <li><strong>Payment Gateways Ready:</strong> Accept instant UPI QR, cards, and cryptocurrency payments from your clients.</li>
       </ul>
-      <p>Ready to launch? <a href="/login">Sign in to order your Child Panel</a>, explore our <a href="/services">Services Catalog</a>, review <a href="/api-docs">API v2 Documentation</a>, or read our <a href="/blog/how-to-launch-a-profitable-reseller-panel-with-youthsmm-child-panels">Reseller Child Panel Guide</a>.</p></section>`;
+      <p>Ready to launch? <a href="/login">Sign in to order your Child Panel</a>, explore our <a href="/services">Services Catalog</a>, review <a href="/api-docs">API v2 Documentation</a>, or read our <a href="/blog/how-to-launch-a-profitable-reseller-panel-with-securesmm-child-panels">Reseller Child Panel Guide</a>.</p></section>`;
   } else if (normalizedPath === '/affiliates') {
     mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Affiliates</span></nav>
       <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Affiliate Partner Program — Lifetime Payouts</h1>
       <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>Earn Lifetime Referral Commissions</h2>
-      <p>Share your unique YouthSMM referral link and earn 5% to 10% lifetime commissions on deposits from referred creators and agencies.</p></section>`;
+      <p>Share your unique SecureSMM referral link and earn 5% to 10% lifetime commissions on deposits from referred creators and agencies.</p></section>`;
   } else if (normalizedPath === '/terms') {
     mainContent = `<section class="ssr-card"><nav aria-label="Breadcrumb" style="font-size:12px;color:#57534e;"><a href="/">Home</a> / <span>Terms of Service</span></nav>
       <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Terms of Service &amp; Order Refund Policy</h1>
@@ -469,13 +470,13 @@ function buildSsrBodyHtml(
       <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:10px 0;color:#1c1917;">Privacy Policy &amp; User Data Protection</h1>
       <p style="color:#57534e;">${escapeHtmlText(seoConfig.description)}</p>
       <h2>Account &amp; Payment Security</h2>
-      <p>YouthSMM never requests social media passwords and stores encrypted authentication and wallet records with strict data protection standards.</p></section>`;
+      <p>SecureSMM never requests social media passwords and stores encrypted authentication and wallet records with strict data protection standards.</p></section>`;
   } else {
     mainContent = `<div class="ssr-hero-grid">
       <div>
         <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#F5EFE0;border:1px solid #E0D5BE;color:#dc2626;font-size:11px;font-weight:800;letter-spacing:0.06em;">MAIN SMM PROVIDER</div>
-        <h1 class="ssr-hero-h1">Grow Smarter With YouthSMM<br/><span style="color:#ef1b1b;">Powerful Social Media Solutions</span></h1>
-        <p style="color:#57534e;font-size:15px;line-height:1.6;max-width:560px;margin:0 0 22px;">${escapeHtmlText(seoConfig.description)}</p>
+        <h1 class="ssr-hero-h1">India&apos;s Fastest &amp; Most Trusted<br/><span style="color:#ef1b1b;">SMM Panel &mdash; SecureSMM</span></h1>
+        <p style="color:#57534e;font-size:15px;line-height:1.6;max-width:560px;margin:0 0 22px;">Scale Instagram followers &amp; Reels views, YouTube watch hours, Telegram members, and Facebook growth effortlessly on SecureSMM. Wholesale creator rates, instant auto UPI wallet top-up, refill protection, and live API v2 tracking 24/7.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;">
           <a href="/register" style="padding:13px 24px;border-radius:16px;background:#dc2626;color:#fff;font-weight:700;font-size:14px;text-decoration:none;">Create Account</a>
           <a href="/services" style="padding:13px 24px;border-radius:16px;background:#FFFDF9;border:1px solid #EAE3D2;color:#1c1917;font-weight:700;font-size:14px;text-decoration:none;">Browse all services &rarr;</a>
@@ -715,13 +716,24 @@ export async function renderSeoHtml(req: Request, templateHtml: string): Promise
   html = replaceMetaByName(html, 'bingbot', robotsContent);
 
   // Replace Open Graph meta tags
+  html = replaceMetaByName(html, 'geo.region', 'IN');
   html = replaceMetaByProperty(html, 'og:type', seoConfig.ogType || 'website');
   html = replaceMetaByProperty(html, 'og:url', canonicalUrl);
   html = replaceMetaByProperty(html, 'og:title', seoConfig.title);
   html = replaceMetaByProperty(html, 'og:description', seoConfig.description);
   html = replaceMetaByProperty(html, 'og:image', image);
   html = replaceMetaByProperty(html, 'og:image:secure_url', image);
+  html = replaceMetaByProperty(html, 'og:image:type', 'image/png');
   html = replaceMetaByProperty(html, 'og:image:alt', seoConfig.title);
+  if (seoConfig.ogType === 'article' && seoConfig.publishedTime) {
+    html = replaceMetaByProperty(html, 'article:published_time', seoConfig.publishedTime);
+    if (seoConfig.modifiedTime) {
+      html = replaceMetaByProperty(html, 'article:modified_time', seoConfig.modifiedTime);
+    }
+    if (seoConfig.section) {
+      html = replaceMetaByProperty(html, 'article:section', seoConfig.section);
+    }
+  }
 
   // Replace Twitter Card meta tags
   html = replaceMetaByName(html, 'twitter:url', canonicalUrl);
@@ -733,7 +745,7 @@ export async function renderSeoHtml(req: Request, templateHtml: string): Promise
   // Inject route-accurate JSON-LD structured data (omit for noIndex/404 pages)
   const ldJsonBlock = noIndex
     ? ''
-    : `<script id="youthsmm-ssr-ldjson" type="application/ld+json">${JSON.stringify({
+    : `<script id="securesmm-ssr-ldjson" type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': schemaGraph,
       })}</script>`;

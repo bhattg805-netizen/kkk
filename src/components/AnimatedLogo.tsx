@@ -9,7 +9,7 @@ interface AnimatedLogoProps {
   badgeText?: string;
 }
 
-const DEFAULT_BRAND_BANNER_LOGO = '/assets/aistudio/image_438537c2.png';
+const DEFAULT_BRAND_BANNER_LOGO = '/assets/aistudio/securesmm_logo.png';
 
 export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
   className = '',
@@ -17,7 +17,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
   theme = 'auto',
 }) => {
   const [logoImg, setLogoImg] = React.useState<string>('');
-  const [siteName, setSiteName] = React.useState<string>('YouthSMM');
+  const [siteName, setSiteName] = React.useState<string>('SecureSMM');
 
   React.useEffect(() => {
     const syncFromSettings = (data?: Record<string, any> | null) => {
@@ -28,7 +28,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
         if (data.websiteName && data.websiteName.toLowerCase() !== 'ethicalsmm') {
           setSiteName(data.websiteName);
         } else {
-          setSiteName('YouthSMM');
+          setSiteName('SecureSMM');
         }
       }
     };
@@ -39,23 +39,23 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
     if (cachedName && cachedName.toLowerCase() !== 'ethicalsmm') {
       setSiteName(cachedName);
     } else {
-      setSiteName('YouthSMM');
+      setSiteName('SecureSMM');
     }
 
     fetchPublicSettings().then(syncFromSettings);
 
     const handleSettingsUpdate = () => {
       try {
-        const raw = localStorage.getItem('youthsmm_public_settings');
+        const raw = localStorage.getItem('securesmm_public_settings');
         if (raw) syncFromSettings(JSON.parse(raw));
       } catch (_) {}
       fetchPublicSettings({ force: true }).then(syncFromSettings);
     };
 
-    window.addEventListener('youthsmm_settings_updated', handleSettingsUpdate);
+    window.addEventListener('securesmm_settings_updated', handleSettingsUpdate);
     window.addEventListener('storage', handleSettingsUpdate);
     return () => {
-      window.removeEventListener('youthsmm_settings_updated', handleSettingsUpdate);
+      window.removeEventListener('securesmm_settings_updated', handleSettingsUpdate);
       window.removeEventListener('storage', handleSettingsUpdate);
     };
   }, []);
@@ -95,7 +95,7 @@ export const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
       >
         <img
           src={resolvedSrc}
-          alt={`${siteName || 'YouthSMM'} — SMM Panel`}
+          alt={`${siteName || 'SecureSMM'} — SMM Panel`}
           width={dims.w}
           height={dims.h}
           fetchPriority="high"

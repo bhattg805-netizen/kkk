@@ -343,7 +343,7 @@ export const BharatPeApiLookup: React.FC<BharatPeApiLookupProps> = ({ onBackToHo
         )}
 
         <div className="pt-2 text-center text-[11px] text-gray-500">
-          Protected by YouthSMM Secure Gateway & Mobile OTP Carrier Verification
+          Protected by SecureSMM Secure Gateway & Mobile OTP Carrier Verification
         </div>
       </div>
     </div>

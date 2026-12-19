@@ -159,13 +159,13 @@ export const PromoBannerManager: React.FC<PromoBannerManagerProps> = ({
     // 2. Immediately cache in localStorage for User Dashboard instant synchronization
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('youthsmm_public_settings');
+        const stored = localStorage.getItem('securesmm_public_settings');
         const parsed = stored ? JSON.parse(stored) : {};
         localStorage.setItem(
-          'youthsmm_public_settings',
+          'securesmm_public_settings',
           JSON.stringify({ ...parsed, ...bannerPayload })
         );
-        window.dispatchEvent(new Event('youthsmm_settings_updated'));
+        window.dispatchEvent(new Event('securesmm_settings_updated'));
       } catch (_) {}
     }
 
@@ -184,7 +184,7 @@ export const PromoBannerManager: React.FC<PromoBannerManagerProps> = ({
           setPanelSettings((prev: any) => ({ ...prev, ...data.settings }));
         }
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('youthsmm_settings_updated'));
+          window.dispatchEvent(new Event('securesmm_settings_updated'));
         }
         showSuccess('Dashboard promo banner updated & saved successfully!');
       } else {

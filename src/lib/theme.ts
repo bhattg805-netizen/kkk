@@ -15,7 +15,7 @@ export interface WebsiteThemeOption {
 export const WEBSITE_THEME_OPTIONS: WebsiteThemeOption[] = [
   {
     id: 'default',
-    name: 'YouthSMM Classic (Default)',
+    name: 'SecureSMM Classic (Default)',
     subtitle: 'Original warm cream homepage & signature bold red dashboard accents.',
     swatches: {
       bg: '#FAF7EE',
