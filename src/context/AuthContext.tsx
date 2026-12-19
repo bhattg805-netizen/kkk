@@ -248,6 +248,18 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     if (isClerkActive) return;
 
     const handleOAuthMessage = (event: MessageEvent) => {
+      const allowedOrigins = new Set<string>([window.location.origin]);
+      const configuredApi = (import.meta as any)?.env?.VITE_API_URL;
+      if (configuredApi) {
+        try {
+          allowedOrigins.add(new URL(configuredApi).origin);
+        } catch {
+          // ignore invalid configured URL
+        }
+      }
+      if (!allowedOrigins.has(event.origin)) {
+        return;
+      }
       if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS' && event.data.token) {
         const receivedToken = event.data.token;
         const receivedUser = event.data.user;
@@ -369,7 +381,10 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
         throw new Error('Authentication succeeded but received invalid profile data.');
       }
 
-      const authToken = data.token || `local-token-${email.toLowerCase().trim()}`;
+      if (!data.token) {
+        throw new Error('Authentication succeeded but no session token was issued.');
+      }
+      const authToken = data.token;
       saveToken(authToken, data.user);
       setToken(authToken);
       setUser(data.user);
@@ -435,7 +450,10 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
         throw new Error('Registration succeeded but received invalid profile data.');
       }
 
-      const authToken = data.token || `local-token-${email.toLowerCase().trim()}`;
+      if (!data.token) {
+        throw new Error('Registration succeeded but no session token was issued.');
+      }
+      const authToken = data.token;
       saveToken(authToken, data.user);
       setToken(authToken);
       setUser(data.user);
@@ -531,7 +549,10 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
         throw new Error('Google authentication succeeded but received invalid profile data.');
       }
 
-      const authToken = data.token || `local-token-${data.user?.email || 'google-user'}`;
+      if (!data.token) {
+        throw new Error('Google authentication succeeded but no session token was issued.');
+      }
+      const authToken = data.token;
       saveToken(authToken, data.user);
       setToken(authToken);
       setUser(data.user);
@@ -545,34 +566,9 @@ export const InnerAuthProvider: React.FC<{ children: React.ReactNode; clerkBridg
     }
   };
 
-  const loginSandbox = async (isAdmin: boolean) => {
-    setLoading(true);
-    setAuthError(null);
-
-    try {
-      const mockToken = isAdmin ? 'sandbox-admin-token' : 'sandbox-user-token';
-      saveToken(mockToken);
-      setToken(mockToken);
-
-      const res = await fetch(getApiUrl('/api/user/profile'), {
-        headers: {
-          Authorization: `Bearer ${mockToken}`,
-        },
-      });
-
-      const { data } = await parseResponseData(res);
-      if (res.ok && data) {
-        setUser(data);
-        saveToken(mockToken, data);
-      } else {
-        throw new Error('Failed to synchronize sandbox profile.');
-      }
-    } catch (error: any) {
-      console.error('Sandbox login error:', error);
-      setAuthError(error.message || 'Failed to enter sandbox mode.');
-    } finally {
-      setLoading(false);
-    }
+  const loginSandbox = async (_isAdmin: boolean) => {
+    setAuthError('Demo shortcut login is disabled for security. Please sign in with your email and password or Google account.');
+    setLoading(false);
   };
 
   const loginAsUser = (impersonatedToken: string, impersonatedUser: DbUser) => {

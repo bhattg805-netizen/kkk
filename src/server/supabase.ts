@@ -3,13 +3,18 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 let supabaseServerClient: SupabaseClient | null = null;
 
-export function getSupabaseServer(): SupabaseClient {
+export function getSupabaseServer(): SupabaseClient | null {
   if (!supabaseServerClient) {
-    const supabaseUrl = process.env.SUPABASE_URL || 'https://esyfiidahljvwjqcvskg.supabase.co';
-    const supabaseKey =
+    const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+    const supabaseKey = (
       process.env.SUPABASE_SERVICE_ROLE_KEY ||
       process.env.SUPABASE_KEY ||
-      'sb_publishable_l5cOYgVLDVI2ZgJ3D8O_Yw_7tVanuWj';
+      ''
+    ).trim();
+
+    if (!supabaseUrl || !supabaseKey) {
+      return null;
+    }
 
     supabaseServerClient = createClient(supabaseUrl, supabaseKey, {
       auth: {
@@ -44,6 +49,7 @@ export async function syncPaymentToSupabase(payment: {
   createdAt?: Date;
 }) {
   const client = getSupabaseServer();
+  if (!client) return undefined;
   try {
     const { data, error } = await client
       .from('payments')
@@ -70,6 +76,7 @@ export async function syncPaymentToSupabase(payment: {
 
 export async function syncUserBalanceToSupabase(userId: number, newBalance: number) {
   const client = getSupabaseServer();
+  if (!client) return;
   try {
     const { error } = await client
       .from('users')

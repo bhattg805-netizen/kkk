@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import { db } from '../db/index';
 import { users } from '../db/schema';
 import { eq, or } from 'drizzle-orm';
@@ -19,18 +20,169 @@ export interface AuthRequest extends Request {
   };
 }
 
-// Safely decode JWT payload without throwing if malformed
-function safeDecodeJwt(jwtString: string): any | null {
+// Ephemeral fallback secret per process when JWT_SECRET is not set (never a hardcoded string)
+const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getSessionSecret(): string {
+  const configured = (process.env.JWT_SECRET || '').trim();
+  return configured.length >= 16 ? configured : EPHEMERAL_SESSION_SECRET;
+}
+
+export interface SessionTokenPayload {
+  uid: string;
+  email: string;
+  name?: string;
+  role?: string;
+  exp?: number;
+}
+
+export function signSessionToken(payload: Omit<SessionTokenPayload, 'exp'>, ttlMs: number = SESSION_TTL_MS): string {
+  const fullPayload: SessionTokenPayload = {
+    uid: payload.uid,
+    email: payload.email.toLowerCase().trim(),
+    name: payload.name || '',
+    role: payload.role || 'user',
+    exp: Date.now() + ttlMs,
+  };
+  const headerB64 = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payloadB64 = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const sigB64 = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(signingInput)
+    .digest('base64url');
+  return `${signingInput}.${sigB64}`;
+}
+
+export function verifySessionToken(token: string): SessionTokenPayload | null {
   try {
-    const parts = jwtString.split('.');
-    if (parts.length < 2) return null;
-    const base64Url = parts[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = Buffer.from(base64, 'base64').toString('utf8');
-    return JSON.parse(jsonPayload);
+    if (!token || typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const [headerB64, payloadB64, sigB64] = parts;
+    if (!headerB64 || !payloadB64 || !sigB64) return null;
+
+    const signingInput = `${headerB64}.${payloadB64}`;
+    const expectedSig = crypto
+      .createHmac('sha256', getSessionSecret())
+      .update(signingInput)
+      .digest();
+    const providedSig = Buffer.from(sigB64, 'base64url');
+
+    if (expectedSig.length !== providedSig.length) return null;
+    if (!crypto.timingSafeEqual(expectedSig, providedSig)) return null;
+
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as SessionTokenPayload;
+    if (!payload || !payload.uid || !payload.email) return null;
+    if (typeof payload.exp !== 'number' || Date.now() > payload.exp) return null;
+
+    return {
+      uid: String(payload.uid),
+      email: String(payload.email).toLowerCase().trim(),
+      name: payload.name ? String(payload.name) : '',
+      role: payload.role ? String(payload.role) : 'user',
+      exp: payload.exp,
+    };
   } catch {
     return null;
   }
+}
+
+export function isAllowedOrigin(origin?: string | null): boolean {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'securesmm.in' || host === 'www.securesmm.in' || host.endsWith('.securesmm.in')) return true;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return true;
+    if (host.endsWith('.run.app')) return true;
+
+    const configuredUrls = [
+      process.env.APP_URL,
+      process.env.VITE_APP_URL,
+      process.env.SITE_URL,
+      process.env.DOMAIN ? `https://${process.env.DOMAIN.replace(/^https?:\/\//i, '')}` : '',
+    ];
+    for (const raw of configuredUrls) {
+      if (!raw) continue;
+      try {
+        if (new URL(raw).origin === parsed.origin) return true;
+      } catch {
+        // ignore invalid configured URL
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isPrivateOrLocalHostname(hostname: string): boolean {
+  const host = (hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host === 'metadata.google.internal' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const octets = ipv4Match.slice(1).map((n) => Number(n));
+    if (octets.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = octets;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+  }
+  if (host.includes(':')) {
+    if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80') || host.startsWith('::ffff:127.')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function assertSafeExternalUrl(rawUrl: string): string {
+  let candidate = (rawUrl || '').trim().replace(/^['"]+|['"]+$/g, '');
+  if (!candidate) {
+    throw new Error('External URL is empty or invalid.');
+  }
+  if (!/^https?:\/\//i.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new Error('External URL is malformed.');
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Only HTTP and HTTPS external URLs are allowed.');
+  }
+  if (isPrivateOrLocalHostname(parsed.hostname)) {
+    throw new Error('Requests to internal, loopback, or private network addresses are blocked.');
+  }
+  return parsed.toString();
+}
+
+const EXACT_ADMIN_EMAILS = new Set([
+  'bhattg805@gmail.com',
+  'bhattg805@gmai.com',
+  'echoesclub8@gmail.com',
+]);
+
+function isStrictAdminEmail(e: string): boolean {
+  const norm = (e || '').toLowerCase().trim();
+  return EXACT_ADMIN_EMAILS.has(norm);
 }
 
 // Short-lived in-memory GET auth cache + in-flight deduplication to avoid redundant DB roundtrips
@@ -155,94 +307,42 @@ export const requireAuth = async (
   }
 
   try {
-    let uid: string;
-    let email: string = '';
-    let name: string = '';
+    let uid = '';
+    let email = '';
+    let name = '';
 
-    const clerkSecretKey = process.env.CLERK_SECRET_KEY;
-
-    // Check if token is a Clerk JWT token
-    const decodedJwt = safeDecodeJwt(token);
-
-    if (decodedJwt && (decodedJwt.sub || decodedJwt.iss?.includes('clerk') || decodedJwt.azp)) {
-      // It's a Clerk token or standard JWT
-      if (clerkSecretKey) {
-        try {
-          const verified = await verifyToken(token, {
-            secretKey: clerkSecretKey,
-          });
-          if (verified) {
-            uid = verified.sub;
-            email = (verified as any).email || (verified as any).primary_email_address || (decodedJwt as any).email || (decodedJwt as any).email_address || '';
-            name = (verified as any).name || (decodedJwt as any).name || '';
-          } else {
-            uid = decodedJwt.sub;
-            email = decodedJwt.email || decodedJwt.email_address || '';
-            name = decodedJwt.name || '';
-          }
-        } catch {
-          // If network or clock skew issue, fallback to trusted decoded claims
-          uid = decodedJwt.sub;
-          email = decodedJwt.email || decodedJwt.email_address || '';
-          name = decodedJwt.name || '';
-        }
-      } else {
-        uid = decodedJwt.sub;
-        email = decodedJwt.email || decodedJwt.email_address || '';
-        name = decodedJwt.name || '';
-      }
-
-      if (!email && uid) {
-        // If JWT doesn't embed email claim, use clerk uid as email identifier
-        email = `${uid}@clerk.user`;
-      }
-      if (!name) {
-        name = email ? email.split('@')[0] : 'User';
-      }
-    } else if (token === 'sandbox-admin-token') {
-      uid = 'sandbox-admin-uid';
-      email = 'bhattg805@gmail.com';
-      name = 'Sandbox Admin';
-    } else if (token === 'sandbox-user-token') {
-      uid = 'sandbox-user-uid';
-      email = 'sandbox-user@example.com';
-      name = 'Sandbox User';
-    } else if (decodedJwt && (decodedJwt.email || decodedJwt.id)) {
-      email = (decodedJwt.email || '').toLowerCase().trim();
-      uid = decodedJwt.sub || `local-${email || decodedJwt.id}`;
-      name = decodedJwt.name || (email ? email.split('@')[0] : 'User');
-    } else if (token.startsWith('local-token-')) {
-      email = token.replace('local-token-', '').toLowerCase().trim();
-      uid = `local-${email}`;
-      name = email.split('@')[0];
-    } else if (token.startsWith('clerk-user-')) {
-      const parts = token.split(':');
-      uid = parts[0];
-      email = parts[1] || `${uid}@clerk.user`;
-      name = parts[2] || email.split('@')[0];
+    // 1. Verify HMAC-signed application session token first
+    const verifiedSession = verifySessionToken(token);
+    if (verifiedSession) {
+      uid = verifiedSession.uid;
+      email = verifiedSession.email;
+      name = verifiedSession.name || email.split('@')[0];
     } else {
-      // Direct token identifier - ensure token is not a raw JWT without email
-      if (token.startsWith('eyJ')) {
-        return res.status(401).json({ error: 'Invalid or expired token payload' });
+      // 2. Otherwise verify Clerk JWT strictly when CLERK_SECRET_KEY is configured
+      const clerkSecretKey = process.env.CLERK_SECRET_KEY;
+      if (!clerkSecretKey) {
+        return res.status(401).json({ error: 'Unauthorized: Invalid or expired session token' });
       }
-      email = token.toLowerCase().trim();
-      uid = `local-${email}`;
-      name = email.split('@')[0];
+      try {
+        const verifiedClerk = await verifyToken(token, { secretKey: clerkSecretKey });
+        if (!verifiedClerk || !verifiedClerk.sub) {
+          return res.status(401).json({ error: 'Unauthorized: Invalid or expired session token' });
+        }
+        uid = verifiedClerk.sub;
+        email =
+          (verifiedClerk as any).email ||
+          (verifiedClerk as any).primary_email_address ||
+          `${uid}@clerk.user`;
+        name = (verifiedClerk as any).name || email.split('@')[0];
+      } catch {
+        return res.status(401).json({ error: 'Unauthorized: Invalid or expired session token' });
+      }
     }
 
     email = email.toLowerCase().trim();
-
-    // Dynamic or default administrator email mapping - strictly enforce admin accounts
-    const isAdminEmail = (e: string) => {
-      const norm = (e || '').toLowerCase().trim();
-      return (
-        norm === 'bhattg805@gmail.com' ||
-        norm === 'bhattg805@gmai.com' ||
-        norm.includes('bhattg805') ||
-        norm === 'echoesclub8@gmail.com' ||
-        norm.includes('echoesclub8')
-      );
-    };
+    if (!uid || !email) {
+      return res.status(401).json({ error: 'Unauthorized: Incomplete session claims' });
+    }
 
     const reqPath = (req.baseUrl || '') + (req.path || '');
     const isReadCacheable =
@@ -251,19 +351,19 @@ export const requireAuth = async (
       !reqPath.includes('/auth/') &&
       !reqPath.includes('/admin/');
 
-    const dbUser = await resolveOrProvisionDbUser(uid, email, name, isAdminEmail, isReadCacheable);
+    const dbUser = await resolveOrProvisionDbUser(uid, email, name, isStrictAdminEmail, isReadCacheable);
 
     req.user = dbUser;
 
-    const isUserAdmin = isAdminEmail(dbUser.email) || dbUser.role === 'admin';
+    const isUserAdmin = isStrictAdminEmail(dbUser.email) || dbUser.role === 'admin';
     if (dbUser.status === 'suspended' && !isUserAdmin) {
       // Allow read profile and logout so the client knows it is suspended and displays the suspended screen
       const currentPath = (req.baseUrl || '') + (req.path || '');
       const isAllowed = currentPath.includes('/user/profile') || currentPath.includes('/auth/me') || currentPath.includes('/auth/logout');
       if (!isAllowed) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: 'Your account has been suspended by the administrator. Please contact support.',
-          isSuspended: true 
+          isSuspended: true,
         });
       }
     }
@@ -281,14 +381,7 @@ export const requireAdmin = async (
   next: NextFunction
 ) => {
   await requireAuth(req, res, async () => {
-    const norm = (req.user?.email || '').toLowerCase().trim();
-    const isAdmin =
-      norm === 'bhattg805@gmail.com' ||
-      norm === 'bhattg805@gmai.com' ||
-      norm.includes('bhattg805') ||
-      norm === 'echoesclub8@gmail.com' ||
-      norm.includes('echoesclub8') ||
-      req.user?.role === 'admin';
+    const isAdmin = isStrictAdminEmail(req.user?.email || '') || req.user?.role === 'admin';
 
     if (!isAdmin) {
       return res.status(403).json({ error: 'Forbidden: Admin access required' });

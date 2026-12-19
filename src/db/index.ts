@@ -10,7 +10,7 @@ export function normalizeDatabaseUrl(raw?: string): string | undefined {
   if (!raw) return undefined;
   let url = raw.trim();
 
-  // 1. Remove bracket placeholders e.g. postgres:[mukulbhatt@123]@... -> postgres:mukulbhatt%40123@...
+  // 1. Remove bracket placeholders e.g. postgres:[<password>]@... -> postgres:<encoded_password>@...
   url = url.replace(/:\[([^\]]+)\]@/, (_m, p) => ':' + encodeURIComponent(p) + '@');
 
   // 2. If password contains unescaped special characters (e.g. '@' or '#'), encode it properly
@@ -106,8 +106,8 @@ export const memoryStore: Record<string, any[]> = {
       custom_provider_url: null,
       customProviderKey: null,
       custom_provider_key: null,
-      apiKey: 'ADMIN_TEST_API_KEY_805',
-      api_key: 'ADMIN_TEST_API_KEY_805',
+      apiKey: null,
+      api_key: null,
       password: '',
       createdAt: now,
       created_at: now,
@@ -396,7 +396,7 @@ function evaluateCondition(row: any, cond: string, params: any[]): boolean {
   }
 
   // LOWER("col") = val
-  const lowerEqMatch = expr.match(/^lower\s*\(\s*(?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"?\s*\)\s*(=|!=|<>|in)\s*(.+)$/i);
+  const lowerEqMatch = expr.match(/^lower\s*\(\s*(?:"?[a-zA-Z0-9_]+"?\.)?"?([a-zA-Z0-9_]+)"?\s*\)\s*(=|!=|<>|in)\s*(.+)$/i);
   if (lowerEqMatch) {
     const col = lowerEqMatch[1];
     const op = lowerEqMatch[2].toLowerCase();
@@ -412,7 +412,7 @@ function evaluateCondition(row: any, cond: string, params: any[]): boolean {
   }
 
   // col IS NULL / IS NOT NULL
-  const isNullMatch = expr.match(/^(?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"?\s+is\s+(not\s+)?null$/i);
+  const isNullMatch = expr.match(/^(?:"?[a-zA-Z0-9_]+"?\.)?"?([a-zA-Z0-9_]+)"?\s+is\s+(not\s+)?null$/i);
   if (isNullMatch) {
     const col = isNullMatch[1];
     const isNot = Boolean(isNullMatch[2]);
@@ -422,7 +422,7 @@ function evaluateCondition(row: any, cond: string, params: any[]): boolean {
   }
 
   // col NOT IN (...) / col IN (...)
-  const inMatch = expr.match(/^(?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"?\s+(not\s+)?in\s*\(([^)]+)\)$/i);
+  const inMatch = expr.match(/^(?:"?[a-zA-Z0-9_]+"?\.)?"?([a-zA-Z0-9_]+)"?\s+(not\s+)?in\s*\(([^)]+)\)$/i);
   if (inMatch) {
     const col = inMatch[1];
     const isNot = Boolean(inMatch[2]);
@@ -434,7 +434,7 @@ function evaluateCondition(row: any, cond: string, params: any[]): boolean {
   }
 
   // col op value (=, !=, <>, >=, <=, >, <)
-  const cmpMatch = expr.match(/^(?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"?\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/i);
+  const cmpMatch = expr.match(/^(?:"?[a-zA-Z0-9_]+"?\.)?"?([a-zA-Z0-9_]+)"?\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/i);
   if (cmpMatch) {
     const col = cmpMatch[1];
     const op = cmpMatch[2];
@@ -444,7 +444,7 @@ function evaluateCondition(row: any, cond: string, params: any[]): boolean {
     return compareValues(val, targetVal, op);
   }
 
-  return true;
+  return false;
 }
 
 // Robust WHERE condition matcher for in-memory SQL execution
@@ -740,7 +740,7 @@ export function executeInMemoryQuery(queryText: string, params: any[] = [], isAr
     if (orderBySection) {
       const orderTerms = splitTopLevelCommas(orderBySection[1])
         .map((term) => {
-          const m = term.trim().match(/^(?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"?(?:\s+(asc|desc))?$/i);
+          const m = term.trim().match(/^(?:"?[a-zA-Z0-9_]+"?\.)?"?([a-zA-Z0-9_]+)"?(?:\s+(asc|desc))?$/i);
           return m ? { col: m[1], isDesc: (m[2] || 'asc').toLowerCase() === 'desc' } : null;
         })
         .filter(Boolean) as { col: string; isDesc: boolean }[];

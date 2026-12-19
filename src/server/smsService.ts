@@ -218,12 +218,24 @@ export async function sendOtpSms(params: SendSmsParams): Promise<SendSmsResult> 
   if (customSmsUrl) {
     try {
       console.log(`[SMS Gateway] Attempting Custom Gateway dispatch to +91 ${cleanPhone}...`);
-      const targetUrl = customSmsUrl
-        .replace('{phone}', cleanPhone)
-        .replace('{otp}', otp)
+      const rawTargetUrl = customSmsUrl
+        .replace('{phone}', encodeURIComponent(cleanPhone))
+        .replace('{otp}', encodeURIComponent(otp))
         .replace('{message}', encodeURIComponent(smsText));
+      const parsedTarget = new URL(rawTargetUrl);
+      const targetHost = parsedTarget.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+      if (
+        (parsedTarget.protocol !== 'https:' && parsedTarget.protocol !== 'http:') ||
+        targetHost === 'localhost' ||
+        targetHost === '0.0.0.0' ||
+        targetHost === '::1' ||
+        targetHost === 'metadata.google.internal' ||
+        /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(targetHost)
+      ) {
+        throw new Error('Custom SMS Gateway URL must point to a public HTTP/HTTPS endpoint.');
+      }
 
-      const custRes = await fetch(targetUrl, { method: 'GET' });
+      const custRes = await fetch(parsedTarget.toString(), { method: 'GET' });
       if (custRes.ok) {
         console.log(`[SMS Gateway] Custom SMS Gateway dispatched to +91 ${cleanPhone}`);
         return {

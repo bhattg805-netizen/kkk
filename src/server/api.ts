@@ -44,25 +44,51 @@ import {
   verifyPaytmWebhookOrCallback,
 } from './paytmPayment';
 import { sendOtpSms } from './smsService';
-import { requireAuth, requireAdmin, AuthRequest } from '../middleware/auth';
+import {
+  requireAuth,
+  requireAdmin,
+  AuthRequest,
+  signSessionToken,
+  isAllowedOrigin,
+  assertSafeExternalUrl,
+} from '../middleware/auth';
+import { verifyToken as verifyClerkToken } from '@clerk/backend';
 import { eq, and, desc, sql, or, inArray, gte, lt, ne } from 'drizzle-orm';
 import { sitemapHandler, robotsHandler } from './sitemap';
 import { handleAiChat, transcribeUserAudio, synthesizeVoiceReply } from './ai';
 
 const router = Router();
 
-// Robust CORS & preflight header handler
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'none' as const,
+  partitioned: true,
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+  path: '/',
+};
+
+function safeInlineJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+// Strict CORS allowlist & preflight header handler
 router.use((req, res, next) => {
-  const origin = req.headers.origin as string;
-  if (origin) {
+  const origin = req.headers.origin as string | undefined;
+  if (origin && isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
   }
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin');
   if (req.method === 'OPTIONS') {
+    if (origin && !isAllowedOrigin(origin)) {
+      return res.status(403).end();
+    }
     return res.status(204).end();
   }
   next();
@@ -86,10 +112,8 @@ export function isSuperAdminEmail(email?: string | null, customAdminEmail?: stri
   const custom = (customAdminEmail || '').toLowerCase().trim();
   return (
     ADMIN_EMAILS.includes(norm) ||
-    norm === custom ||
-    norm === 'bhattg805@gmai.com' ||
-    norm.includes('bhattg805') ||
-    norm.includes('echoesclub8')
+    (!!custom && norm === custom) ||
+    norm === 'bhattg805@gmai.com'
   );
 }
 
@@ -139,14 +163,13 @@ router.post('/auth/register', async (req, res) => {
 
     await logActivity(newUser.id, 'Register Local Account', `Registered local account ${normalizedEmail}`, req.ip || (req.headers['x-forwarded-for'] as string) || '127.0.0.1');
 
-    const token = `local-token-${normalizedEmail}`;
-    res.cookie('auth_token', token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
+    const token = signSessionToken({
+      uid: newUser.uid,
+      email: normalizedEmail,
+      name: newUser.name || name,
+      role: newUser.role,
     });
+    res.cookie('auth_token', token, SESSION_COOKIE_OPTIONS);
 
     res.json({
       success: true,
@@ -162,15 +185,31 @@ router.post('/auth/register', async (req, res) => {
 // Clerk Authentication Sync Endpoint
 router.post('/auth/clerk-sync', async (req, res) => {
   try {
-    const { clerkId, email, name, avatarUrl, clerkSessionToken } = req.body;
-
-    if (!clerkId && !email) {
-      return res.status(400).json({ error: 'Clerk ID or Email is required for authentication sync.' });
+    const { clerkSessionToken } = req.body;
+    const clerkSecretKey = (process.env.CLERK_SECRET_KEY || '').trim();
+    if (!clerkSecretKey) {
+      return res.status(503).json({ error: 'Clerk authentication is not configured on this server.' });
+    }
+    if (!clerkSessionToken || typeof clerkSessionToken !== 'string') {
+      return res.status(401).json({ error: 'A valid Clerk session token is required.' });
     }
 
-    const normalizedEmail = (email || `${clerkId}@clerk.user`).toLowerCase().trim();
-    const uid = clerkId || `clerk-${normalizedEmail}`;
-    const displayName = name || normalizedEmail.split('@')[0];
+    let verifiedClerk: any;
+    try {
+      verifiedClerk = await verifyClerkToken(clerkSessionToken, { secretKey: clerkSecretKey });
+    } catch {
+      return res.status(401).json({ error: 'Invalid or expired Clerk session token.' });
+    }
+    if (!verifiedClerk || !verifiedClerk.sub) {
+      return res.status(401).json({ error: 'Invalid Clerk session claims.' });
+    }
+
+    const uid = String(verifiedClerk.sub);
+    const normalizedEmail = String(
+      verifiedClerk.email || verifiedClerk.primary_email_address || `${uid}@clerk.user`
+    ).toLowerCase().trim();
+    const displayName = String(verifiedClerk.name || normalizedEmail.split('@')[0]);
+    const name = displayName;
 
     const isUserAdmin = isSuperAdminEmail(normalizedEmail);
 
@@ -225,22 +264,15 @@ router.post('/auth/clerk-sync', async (req, res) => {
       dbUser = newUser;
     }
 
-    const authToken = clerkSessionToken || `clerk-user-${uid}:${normalizedEmail}:${encodeURIComponent(displayName)}`;
+    const authToken = signSessionToken({
+      uid: dbUser.uid,
+      email: dbUser.email,
+      name: dbUser.name || displayName,
+      role: dbUser.role,
+    });
 
-    res.cookie('auth_token', authToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
-    });
-    res.cookie('__session', authToken, {
-      httpOnly: false,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
-    });
+    res.cookie('auth_token', authToken, SESSION_COOKIE_OPTIONS);
+    res.cookie('__session', authToken, SESSION_COOKIE_OPTIONS);
 
     res.json({
       success: true,
@@ -596,7 +628,12 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
 
     await logActivity(userObj.id, 'Google OAuth Login', `Logged in via Google OAuth (${normalizedEmail})`, clientIp);
 
-    const token = `local-token-${normalizedEmail}`;
+    const token = signSessionToken({
+      uid: userObj.uid,
+      email: userObj.email,
+      name: userObj.name || normalizedEmail.split('@')[0],
+      role: userObj.role,
+    });
 
     // Sanitized user object without passwords, hashes, reset secrets, etc.
     const safeUser = {
@@ -610,22 +647,9 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
       customDiscount: userObj.customDiscount || 0
     };
 
-    // 4. Set secure session cookies
-    res.cookie('auth_token', token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-      path: '/'
-    });
-
-    res.cookie('securesmm_token', token, {
-      httpOnly: false,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
-    });
+    // 4. Set secure HttpOnly session cookies
+    res.cookie('auth_token', token, SESSION_COOKIE_OPTIONS);
+    res.cookie('securesmm_token', token, SESSION_COOKIE_OPTIONS);
 
     // 5. Explicitly set Content-Type header to text/html; charset=utf-8 so all browsers render the page correctly
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -681,8 +705,8 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
           <div class="title">Welcome, ${escapeHtml(safeUser.name || safeUser.email)}!</div>
           <p class="sub">Redirecting you to the dashboard...</p>
           <script>
-            const token = ${JSON.stringify(token)};
-            const safeUser = ${JSON.stringify(safeUser)};
+            const token = ${safeInlineJson(token)};
+            const safeUser = ${safeInlineJson(safeUser)};
             
             try {
               localStorage.setItem('smm_auth_token', token);
@@ -695,7 +719,7 @@ router.get(['/auth/google/callback', '/auth/google/callback/'], async (req, res)
 
             if (window.opener && !window.opener.closed) {
               try {
-                window.opener.postMessage({ type: 'GOOGLE_AUTH_SUCCESS', token, user: safeUser }, '*');
+                window.opener.postMessage({ type: 'GOOGLE_AUTH_SUCCESS', token, user: safeUser }, window.location.origin);
               } catch (e) {}
               setTimeout(() => {
                 window.close();
@@ -910,20 +934,19 @@ router.post('/auth/google', async (req, res) => {
 
     await logActivity(userObj.id, 'Google Login', `Logged in with Google (${normalizedEmail})`, clientIp);
 
-    const token = `local-token-${normalizedEmail}`;
-
-    res.cookie('auth_token', token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'none',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
+    const token = signSessionToken({
+      uid: userObj.uid,
+      email: userObj.email,
+      name: userObj.name || normalizedEmail.split('@')[0],
+      role: userObj.role,
     });
+
+    res.cookie('auth_token', token, SESSION_COOKIE_OPTIONS);
 
     res.json({
       success: true,
       token,
-      user: userObj
+      user: sanitizeUser(userObj)
     });
   } catch (error: any) {
     console.error('Google login route error:', error);
@@ -949,26 +972,13 @@ router.post('/auth/login', async (req, res) => {
       existing = await db.select().from(users).where(sql`LOWER(${users.name}) = ${normalizedEmail}`).limit(1);
     }
     
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Password is required.' });
+    }
+
     let userObj;
     if (existing.length === 0) {
-      if (isOwner) {
-        // Auto-create owner as active admin with secure bcrypt hashed password
-        const hashedPassword = await bcrypt.hash(password || 'admin123', 10);
-        const [newUser] = await db.insert(users).values({
-          uid: `local-${normalizedEmail}`,
-          email: normalizedEmail,
-          name: normalizedEmail.includes('echoesclub') ? 'EchoesClub Admin' : 'Admin',
-          role: 'admin',
-          balance: 0.0,
-          status: 'active',
-          password: hashedPassword,
-          lastLoginAt: new Date(),
-          lastIp: clientIp,
-        }).returning();
-        userObj = newUser;
-      } else {
-        return res.status(400).json({ error: 'No account found with this email or username. Please click "Create account" to sign up in seconds.' });
-      }
+      return res.status(401).json({ error: 'No account found with this email or username. Please click "Create account" to sign up in seconds.' });
     } else {
       userObj = existing[0];
       
@@ -980,24 +990,25 @@ router.post('/auth/login', async (req, res) => {
         });
       }
 
-      // Verify password
-      if (userObj.password) {
-        let passwordMatches = false;
-        // Check if stored password is a bcrypt hash
-        if (userObj.password.startsWith('$2a$') || userObj.password.startsWith('$2b$') || userObj.password.startsWith('$2y$')) {
-          passwordMatches = await bcrypt.compare(password || '', userObj.password);
-        } else {
-          // Legacy plain text password - verify and automatically migrate to bcrypt hash
-          passwordMatches = userObj.password === password;
-          if (passwordMatches && password) {
-            const upgradedHash = await bcrypt.hash(password, 10);
-            await db.update(users).set({ password: upgradedHash }).where(eq(users.id, userObj.id));
-          }
-        }
+      // Strictly require password verification for all accounts (including owner accounts)
+      if (!userObj.password) {
+        return res.status(401).json({ error: 'Password sign-in is not configured for this account. Please sign in with Google or set a password.' });
+      }
 
-        if (!passwordMatches && !isOwner) {
-          return res.status(400).json({ error: 'Incorrect password. Please verify and try again, or use Google Sign-In.' });
+      let passwordMatches = false;
+      if (userObj.password.startsWith('$2a$') || userObj.password.startsWith('$2b$') || userObj.password.startsWith('$2y$')) {
+        passwordMatches = await bcrypt.compare(password, userObj.password);
+      } else {
+        // Legacy plain text password - verify and automatically migrate to bcrypt hash
+        passwordMatches = userObj.password === password;
+        if (passwordMatches) {
+          const upgradedHash = await bcrypt.hash(password, 10);
+          await db.update(users).set({ password: upgradedHash }).where(eq(users.id, userObj.id));
         }
+      }
+
+      if (!passwordMatches) {
+        return res.status(401).json({ error: 'Incorrect password. Please verify and try again, or use Google Sign-In.' });
       }
 
       // Update login timestamp, IP, and elevate admin if owner
@@ -1011,15 +1022,14 @@ router.post('/auth/login', async (req, res) => {
 
     await logActivity(userObj.id, 'Login Local Account', `Logged in account ${userObj.email}`, clientIp);
 
-    const token = `local-token-${userObj.email}`;
-
-    res.cookie('auth_token', token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: '/'
+    const token = signSessionToken({
+      uid: userObj.uid,
+      email: userObj.email,
+      name: userObj.name || userObj.email.split('@')[0],
+      role: userObj.role,
     });
+
+    res.cookie('auth_token', token, SESSION_COOKIE_OPTIONS);
 
     res.json({
       success: true,
@@ -1353,14 +1363,7 @@ async function executeSmmApiRequest(
   params: Record<string, string>,
   maxRetries: number = 3
 ): Promise<any> {
-  let targetUrl = (rawUrl || '').trim().replace(/^['"]+|['"]+$/g, '');
-  if (!targetUrl) {
-    throw new Error('Provider API URL is empty or invalid.');
-  }
-
-  if (!/^https?:\/\//i.test(targetUrl)) {
-    targetUrl = `https://${targetUrl}`;
-  }
+  const targetUrl = assertSafeExternalUrl(rawUrl);
 
   const formParams = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -1665,7 +1668,8 @@ export async function dispatchOrderToProvider(
     if (!providerServiceId || providerServiceId === '0') {
       try {
         const srvParams = new URLSearchParams({ key: apiKey, action: 'services' });
-        const srvRes = await fetch(apiUrl, {
+        const safeApiUrl = assertSafeExternalUrl(apiUrl);
+        const srvRes = await fetch(safeApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: srvParams.toString(),
@@ -6742,12 +6746,17 @@ router.post('/admin/users/:id/login-as', requireAdmin, async (req: AuthRequest, 
       clientIp
     );
 
-    const userToken = `local-token-${targetUser.email.toLowerCase().trim()}`;
+    const userToken = signSessionToken({
+      uid: updatedUser.uid,
+      email: updatedUser.email.toLowerCase().trim(),
+      name: updatedUser.name || updatedUser.email.split('@')[0],
+      role: updatedUser.role,
+    });
 
     res.json({
       success: true,
       token: userToken,
-      user: updatedUser,
+      user: sanitizeUser(updatedUser),
       message: `Successfully logged in as ${targetUser.email}`,
     });
   } catch (error: any) {
@@ -9405,37 +9414,39 @@ router.post('/appointments', async (req: AuthRequest, res) => {
     // Save directly into Supabase backend table 'appointments'
     try {
       const supabase = getSupabaseServer();
-      const payload = {
-        name,
-        email: email.trim().toLowerCase(),
-        phone: phone || '',
-        date,
-        time_slot: slot,
-        service_type: sType,
-        message: message || '',
-        status: 'pending',
-        user_id: assignedUserId ? String(assignedUserId) : null,
-        created_at: new Date().toISOString(),
-      };
+      if (supabase) {
+        const payload = {
+          name,
+          email: email.trim().toLowerCase(),
+          phone: phone || '',
+          date,
+          time_slot: slot,
+          service_type: sType,
+          message: message || '',
+          status: 'pending',
+          user_id: assignedUserId ? String(assignedUserId) : null,
+          created_at: new Date().toISOString(),
+        };
 
-      const { data: inserted, error: sbError } = await supabase
-        .from('appointments')
-        .insert([payload])
-        .select();
-
-      if (!sbError && inserted && inserted.length > 0) {
-        supabaseSaved = true;
-        supabaseRecord = inserted[0];
-      } else if (sbError) {
-        console.warn('Supabase primary insert warning:', sbError.message);
-        // Try fallback table 'bookings'
-        const { data: bData, error: bError } = await supabase
-          .from('bookings')
+        const { data: inserted, error: sbError } = await supabase
+          .from('appointments')
           .insert([payload])
           .select();
-        if (!bError && bData && bData.length > 0) {
+
+        if (!sbError && inserted && inserted.length > 0) {
           supabaseSaved = true;
-          supabaseRecord = bData[0];
+          supabaseRecord = inserted[0];
+        } else if (sbError) {
+          console.warn('Supabase primary insert warning:', sbError.message);
+          // Try fallback table 'bookings'
+          const { data: bData, error: bError } = await supabase
+            .from('bookings')
+            .insert([payload])
+            .select();
+          if (!bError && bData && bData.length > 0) {
+            supabaseSaved = true;
+            supabaseRecord = bData[0];
+          }
         }
       }
     } catch (sbErr: any) {
@@ -9494,41 +9505,38 @@ router.post('/appointments', async (req: AuthRequest, res) => {
 });
 
 // 2. GET /api/appointments: List appointments for current user or all appointments for Admin
-router.get('/appointments', async (req: AuthRequest, res) => {
+router.get('/appointments', requireAuth, async (req: AuthRequest, res) => {
   try {
     const isAdmin = req.user && req.user.role === 'admin';
     const currentUserId = req.user ? req.user.id : null;
-    const emailQuery = req.query.email ? String(req.query.email).trim().toLowerCase() : null;
 
     // Try fetching live from Supabase
     try {
       const supabase = getSupabaseServer();
-      let query = supabase.from('appointments').select('*').order('created_at', { ascending: false });
+      if (supabase) {
+        let query = supabase.from('appointments').select('*').order('created_at', { ascending: false });
 
-      if (!isAdmin) {
-        if (currentUserId) {
+        if (!isAdmin && currentUserId) {
           query = query.or(`user_id.eq.${currentUserId},email.eq.${req.user?.email}`);
-        } else if (emailQuery) {
-          query = query.eq('email', emailQuery);
         }
-      }
 
-      const { data: sbAppointments, error } = await query;
-      if (!error && sbAppointments && sbAppointments.length > 0) {
-        const formatted = sbAppointments.map((a: any) => ({
-          id: a.id,
-          userId: a.user_id ? Number(a.user_id) : null,
-          name: a.name,
-          email: a.email,
-          phone: a.phone || '',
-          date: a.date,
-          timeSlot: a.time_slot || a.timeSlot,
-          serviceType: a.service_type || a.serviceType || 'General Consultation',
-          message: a.message || '',
-          status: a.status || 'pending',
-          createdAt: a.created_at || a.createdAt,
-        }));
-        return res.json({ success: true, appointments: formatted });
+        const { data: sbAppointments, error } = await query;
+        if (!error && sbAppointments && sbAppointments.length > 0) {
+          const formatted = sbAppointments.map((a: any) => ({
+            id: a.id,
+            userId: a.user_id ? Number(a.user_id) : null,
+            name: a.name,
+            email: a.email,
+            phone: a.phone || '',
+            date: a.date,
+            timeSlot: a.time_slot || a.timeSlot,
+            serviceType: a.service_type || a.serviceType || 'General Consultation',
+            message: a.message || '',
+            status: a.status || 'pending',
+            createdAt: a.created_at || a.createdAt,
+          }));
+          return res.json({ success: true, appointments: formatted });
+        }
       }
     } catch (sbErr) {
       console.warn('Supabase fetch note:', sbErr);
@@ -9536,7 +9544,6 @@ router.get('/appointments', async (req: AuthRequest, res) => {
 
     // Fallback to local DB
     try {
-      let localQuery = db.select().from(appointments).orderBy(desc(appointments.createdAt));
       if (!isAdmin && currentUserId) {
         const list = await db
           .select()
@@ -9546,7 +9553,7 @@ router.get('/appointments', async (req: AuthRequest, res) => {
         return res.json({ success: true, appointments: list });
       }
 
-      const list = await localQuery;
+      const list = await db.select().from(appointments).orderBy(desc(appointments.createdAt));
       return res.json({ success: true, appointments: list });
     } catch (dbErr) {
       return res.json({ success: true, appointments: [] });
@@ -9557,8 +9564,8 @@ router.get('/appointments', async (req: AuthRequest, res) => {
   }
 });
 
-// 3. PATCH /api/appointments/:id/status: Update appointment status (e.g. confirmed, completed, cancelled)
-router.patch('/appointments/:id/status', async (req: AuthRequest, res) => {
+// 3. PATCH /api/appointments/:id/status: Update appointment status (Admin only)
+router.patch('/appointments/:id/status', requireAdmin, async (req: AuthRequest, res) => {
   try {
     const appointmentId = req.params.id;
     const { status } = req.body;
@@ -9570,7 +9577,9 @@ router.patch('/appointments/:id/status', async (req: AuthRequest, res) => {
     // Update in Supabase
     try {
       const supabase = getSupabaseServer();
-      await supabase.from('appointments').update({ status }).eq('id', appointmentId);
+      if (supabase) {
+        await supabase.from('appointments').update({ status }).eq('id', appointmentId);
+      }
     } catch (sbErr) {
       console.warn('Supabase status update note:', sbErr);
     }
@@ -9600,7 +9609,9 @@ router.delete('/appointments/:id', requireAdmin, async (req: AuthRequest, res) =
     // Delete in Supabase
     try {
       const supabase = getSupabaseServer();
-      await supabase.from('appointments').delete().eq('id', appointmentId);
+      if (supabase) {
+        await supabase.from('appointments').delete().eq('id', appointmentId);
+      }
     } catch (sbErr) {
       console.warn('Supabase delete note:', sbErr);
     }

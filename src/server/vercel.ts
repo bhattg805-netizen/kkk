@@ -7,6 +7,7 @@ import compression from "compression";
 import fs from "fs";
 import path from "path";
 import apiRouter from './api';
+import { isAllowedOrigin } from '../middleware/auth';
 import { renderSeoHtml } from './seoHtml';
 
 const app = express();
@@ -14,9 +15,15 @@ const app = express();
 // Compress JSON/API payloads for faster mobile network delivery
 app.use(compression({ level: 6, threshold: 1024 }));
 
-// Enable CORS for all domains (Cross-origin frontends, Vercel, Custom Domains, etc.)
+// Restrict CORS to trusted origins only
 app.use(cors({
-  origin: true,
+  origin: (origin, callback) => {
+    if (isAllowedOrigin(origin)) {
+      callback(null, true);
+    } else {
+      callback(null, false);
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],

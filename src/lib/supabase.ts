@@ -1,20 +1,17 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// Supabase configuration with defaults from project credentials
-export const SUPABASE_URL =
-  ((import.meta as any)?.env?.VITE_SUPABASE_URL as string) ||
-  'https://esyfiidahljvwjqcvskg.supabase.co';
+export const SUPABASE_URL = (((import.meta as any)?.env?.VITE_SUPABASE_URL as string) || '').trim();
+export const SUPABASE_ANON_KEY = (((import.meta as any)?.env?.VITE_SUPABASE_ANON_KEY as string) || '').trim();
 
-export const SUPABASE_ANON_KEY =
-  ((import.meta as any)?.env?.VITE_SUPABASE_ANON_KEY as string) ||
-  'sb_publishable_l5cOYgVLDVI2ZgJ3D8O_Yw_7tVanuWj';
-
-export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-});
+export const supabase: SupabaseClient | null =
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+        },
+      })
+    : null;
 
 export interface AppointmentData {
   id?: number | string;
@@ -37,6 +34,9 @@ export interface AppointmentData {
  * Also creates the table automatically via RPC or fallback if needed.
  */
 export async function saveAppointmentToSupabase(data: AppointmentData) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+  }
   try {
     const payload = {
       name: data.name,

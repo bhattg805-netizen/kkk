@@ -73,27 +73,70 @@ function isSuperAdminUser(u: any, fallbackAdminEmail = 'bhattg805@gmail.com'): b
   return (
     norm === fallbackAdminEmail ||
     norm === 'echoesclub8@gmail.com' ||
-    norm.includes('echoesclub8') ||
     norm === 'bhattg805@gmai.com' ||
-    norm.includes('bhattg805') ||
     u.role === 'admin'
   );
 }
 
-function executeScripts(parent: HTMLElement) {
-  const scripts = Array.from(parent.getElementsByTagName('script'));
-  scripts.forEach((oldScript) => {
-    try {
-      const newScript = document.createElement('script');
-      Array.from(oldScript.attributes).forEach((attr) =>
-        newScript.setAttribute(attr.name, attr.value)
-      );
-      newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-      oldScript.parentNode?.replaceChild(newScript, oldScript);
-    } catch (e) {
-      console.warn('Custom script injection warning:', e);
+const ALLOWED_LINK_RELS = new Set([
+  'icon',
+  'shortcut icon',
+  'apple-touch-icon',
+  'canonical',
+  'preconnect',
+  'dns-prefetch',
+  'stylesheet',
+  'alternate',
+]);
+
+const ALLOWED_META_ATTRS = new Set(['name', 'property', 'content', 'http-equiv', 'charset']);
+const ALLOWED_LINK_ATTRS = new Set(['rel', 'href', 'type', 'sizes', 'media', 'crossorigin', 'hreflang']);
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function applySafeCustomHeadTags(container: HTMLElement, rawHtml: string) {
+  container.replaceChildren();
+  if (!rawHtml || typeof rawHtml !== 'string') return;
+  try {
+    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+    const nodes = Array.from(doc.head.childNodes).concat(Array.from(doc.body.childNodes));
+    for (const node of nodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const el = node as Element;
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'meta') {
+        const safeMeta = document.createElement('meta');
+        Array.from(el.attributes).forEach((attr) => {
+          const name = attr.name.toLowerCase();
+          if (ALLOWED_META_ATTRS.has(name) && !name.startsWith('on')) {
+            safeMeta.setAttribute(name, attr.value);
+          }
+        });
+        container.appendChild(safeMeta);
+      } else if (tag === 'link') {
+        const rel = (el.getAttribute('rel') || '').toLowerCase().trim();
+        const href = (el.getAttribute('href') || '').trim();
+        if (!ALLOWED_LINK_RELS.has(rel) || !href || !isSafeHttpUrl(href)) continue;
+        const safeLink = document.createElement('link');
+        Array.from(el.attributes).forEach((attr) => {
+          const name = attr.name.toLowerCase();
+          if (ALLOWED_LINK_ATTRS.has(name) && !name.startsWith('on')) {
+            safeLink.setAttribute(name, attr.value);
+          }
+        });
+        container.appendChild(safeLink);
+      }
     }
-  });
+  } catch (e) {
+    console.warn('Ignored unsafe custom head markup:', e);
+  }
 }
 
 function AppContent() {
@@ -259,7 +302,7 @@ function AppContent() {
           }
         }
 
-        // 5. Additional Header Code (General)
+        // 5. Additional Header Code (General - restricted to safe meta/link tags)
         if (data.additionalHeaderCode) {
           let container = document.getElementById('custom-header-code');
           if (!container) {
@@ -267,11 +310,10 @@ function AppContent() {
             container.id = 'custom-header-code';
             document.head.appendChild(container);
           }
-          container.innerHTML = data.additionalHeaderCode;
-          executeScripts(container);
+          applySafeCustomHeadTags(container, data.additionalHeaderCode);
         }
 
-        // 6. Additional Footer Code (General)
+        // 6. Additional Footer Code (General - restricted to safe meta/link tags)
         if (data.additionalFooterCode) {
           let container = document.getElementById('custom-footer-code');
           if (!container) {
@@ -279,8 +321,7 @@ function AppContent() {
             container.id = 'custom-footer-code';
             document.body.appendChild(container);
           }
-          container.innerHTML = data.additionalFooterCode;
-          executeScripts(container);
+          applySafeCustomHeadTags(container, data.additionalFooterCode);
         }
       }
     });
@@ -300,8 +341,7 @@ function AppContent() {
         container.id = 'custom-header-after-login';
         document.head.appendChild(container);
       }
-      container.innerHTML = publicSettings.additionalHeaderCodeAfterLogin;
-      executeScripts(container);
+      applySafeCustomHeadTags(container, publicSettings.additionalHeaderCodeAfterLogin);
     } else {
       const el = document.getElementById('custom-header-after-login');
       if (el) el.remove();
