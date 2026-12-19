@@ -25,15 +25,29 @@ function resolveAppRoot(): string {
   return cwd;
 }
 
-function getListenPort(): number {
-  const raw = process.env.PORT;
-  if (!raw) return 3000;
-  const parsed = Number.parseInt(raw, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) {
-    console.warn(`[Server] Invalid PORT "${raw}", falling back to 3000`);
-    return 3000;
+type ListenTarget =
+  | { kind: 'tcp'; port: number; host: string }
+  | { kind: 'socket'; path: string };
+
+function getListenTarget(): ListenTarget {
+  const raw = (process.env.PORT || '').trim();
+  const host = process.env.HOST || '0.0.0.0';
+
+  if (!raw) {
+    return { kind: 'tcp', port: 3000, host };
   }
-  return parsed;
+
+  // Support LiteSpeed (lsnode) / Passenger Unix domain sockets and Windows named pipes
+  if (raw.startsWith('/') || raw.startsWith('\\\\.\\pipe\\')) {
+    return { kind: 'socket', path: raw };
+  }
+
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535 || !/^\d+$/.test(raw)) {
+    console.warn(`[Server] Invalid PORT "${raw}", falling back to 3000`);
+    return { kind: 'tcp', port: 3000, host };
+  }
+  return { kind: 'tcp', port: parsed, host };
 }
 
 // Keep process resilient against stray background promise rejections
@@ -49,8 +63,7 @@ process.on('uncaughtException', (err) => {
 
 async function startServer() {
   const app = express();
-  const PORT = getListenPort();
-  const HOST = process.env.HOST || '0.0.0.0';
+  const target = getListenTarget();
   const appRoot = resolveAppRoot();
 
   // Trust reverse proxy headers (Cloud Run, Nginx, Render, Railway, Cloudflare)
@@ -272,16 +285,21 @@ async function startServer() {
     res.status(err?.status || 500).send('Internal Server Error');
   });
 
-  const server = app.listen(PORT, HOST, () => {
-    console.log(`Full-Stack SMM Panel Server running on http://${HOST}:${PORT} (mode=${process.env.NODE_ENV || 'development'})`);
-  });
+  const listenLabel = target.kind === 'socket' ? `unix:${target.path}` : `http://${target.host}:${target.port}`;
+  const onListen = () => {
+    console.log(`Full-Stack SMM Panel Server running on ${listenLabel} (mode=${process.env.NODE_ENV || 'development'})`);
+  };
+  const server =
+    target.kind === 'socket'
+      ? app.listen(target.path, onListen)
+      : app.listen(target.port, target.host, onListen);
 
-  // Prevent intermittent 502 Bad Gateway errors behind reverse proxies (Nginx / Cloud Run / ALB)
+  // Prevent intermittent 502 Bad Gateway errors behind reverse proxies (Nginx / Cloud Run / LiteSpeed / ALB)
   server.keepAliveTimeout = 65000;
   server.headersTimeout = 66000;
 
   server.on('error', (err: NodeJS.ErrnoException) => {
-    console.error(`[Server Listen Error] Failed to bind ${HOST}:${PORT}:`, err.code || err.message);
+    console.error(`[Server Listen Error] Failed to bind ${listenLabel}:`, err.code || err.message);
     process.exit(1);
   });
 
